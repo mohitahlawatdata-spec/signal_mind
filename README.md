@@ -17,7 +17,8 @@ docker compose up
 | Health report | <http://localhost:8000/health>                           |
 | PostgreSQL    | `postgresql://signalmind:signalmind@localhost:5432/signalmind` |
 
-The worker runs too, but has no jobs yet. The first start takes a few minutes while images build.
+The worker runs too. It adds the starter sources, but polls them only if `COLLECT_SOURCES=true` is in
+`.env`. The first start takes a few minutes while images build.
 
 - After pulling new code, use `docker compose up --build`.
 - To reload as you edit, use `docker compose up --watch`.
@@ -43,6 +44,13 @@ To fill your local database with invented sources, events and two finished brief
 
 ```sh
 docker compose exec api python -m signalmind.sample_data
+```
+
+A job that fails is tried again, and after its last try it goes on the dead-job list:
+
+```sh
+docker compose exec worker python -m signalmind.jobs dead       # what failed, and why
+docker compose exec worker python -m signalmind.jobs retry 42   # try job 42 again
 ```
 
 To add a migration:

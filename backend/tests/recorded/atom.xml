@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://review.example/">
+  <title>The Model Review</title>
+  <id>https://review.example/</id>
+  <updated>2026-12-27T08:00:00Z</updated>
+  <entry>
+    <title>Lark 4, tested</title>
+    <id>tag:review.example,2026:lark-4</id>
+    <link rel="alternate" href="/lark-4-tested"/>
+    <updated>2026-12-27T08:00:00Z</updated>
+    <author><name>Sam Example</name></author>
+    <content type="html">&lt;p&gt;We ran 1,200 prompts.&lt;/p&gt;&lt;p&gt;The bill was 38% lower.&lt;/p&gt;</content>
+  </entry>
+</feed>
