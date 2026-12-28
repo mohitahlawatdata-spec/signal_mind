@@ -7,12 +7,22 @@ from uuid import UUID
 from sqlalchemy import CheckConstraint, ForeignKey, Text, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from signalmind.db import PrivateRecord, Record, one_of, same_workspace
+from signalmind.db import Base, PrivateRecord, Record, one_of, same_workspace
 
 MemberRole = Literal["owner", "member"]
 EmailStatus = Literal["ok", "bounced", "complained", "unsubscribed"]
 SkillLevel = Literal["beginner", "intermediate", "advanced"]
 BriefFrequency = Literal["daily", "weekly"]
+
+
+class Invite(Base):
+    """An address that may sign in, in lower case. Workspaces cannot see this list."""
+
+    __tablename__ = "invite"
+    __table_args__ = (CheckConstraint("email = lower(btrim(email))", name="email"),)
+
+    email: Mapped[str] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class Workspace(Record):

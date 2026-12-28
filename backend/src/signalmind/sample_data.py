@@ -25,6 +25,7 @@ from signalmind.accounts import (
     SourceSubscription,
     TopicPreference,
     ensure_personal_workspace,
+    invite,
 )
 from signalmind.briefs import Brief, BriefItem, Feedback, Recommendation, SavedItem
 from signalmind.db import (
@@ -139,6 +140,7 @@ async def load_sample_data(engine: AsyncEngine) -> dict[str, UUID]:
     workspaces = {}
     for person in PEOPLE:
         async with system_session(engine) as session:
+            await invite(session, person.email)
             workspace_id = await ensure_personal_workspace(session, person.user_id, person.email)
             run_id = sample_id(f"run {person.key}")
             if await session.get(JobRun, run_id) is None:

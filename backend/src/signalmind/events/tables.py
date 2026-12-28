@@ -31,6 +31,7 @@ class Event(Record):
     what_changed: Mapped[str]
     who_it_affects: Mapped[str]
     change_type: Mapped[ChangeType] = mapped_column(Text)
+    # Keys from topics.py
     topics: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
     # Names of products, models, companies and people
     entities: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))

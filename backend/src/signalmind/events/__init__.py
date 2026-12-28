@@ -9,8 +9,11 @@ from signalmind.events.tables import (
     EventItem,
     EvidenceStance,
 )
+from signalmind.events.topics import TOPIC_KEYS, TOPICS, Topic
 
 __all__ = [
+    "TOPICS",
+    "TOPIC_KEYS",
     "ChangeType",
     "Claim",
     "ClaimBasis",
@@ -18,4 +21,5 @@ __all__ = [
     "Event",
     "EventItem",
     "EvidenceStance",
+    "Topic",
 ]

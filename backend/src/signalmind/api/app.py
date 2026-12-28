@@ -6,6 +6,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from signalmind.accounts import (
+    TokenVerifier,
+    account_router,
+    projects_router,
+    published_keys,
+)
 from signalmind.api import health
 from signalmind.db import create_engine
 from signalmind.settings import Settings
@@ -21,6 +27,11 @@ def create_app(settings: Settings) -> FastAPI:
         await app.state.engine.dispose()
 
     app = FastAPI(title="SignalMind API", lifespan=lifespan)
+    auth_url = settings.auth_url.rstrip("/")
+    app.state.token_verifier = TokenVerifier(
+        issuer=auth_url,
+        fetch_keys=published_keys(settings.auth_keys_url or f"{auth_url}/.well-known/jwks.json"),
+    )
     app.middleware("http")(log_request)
     app.add_middleware(
         CORSMiddleware,
@@ -31,6 +42,8 @@ def create_app(settings: Settings) -> FastAPI:
 
     # Each module that serves HTTP exports a router; include it here.
     app.include_router(health.router)
+    app.include_router(account_router)
+    app.include_router(projects_router)
     return app
 
 
