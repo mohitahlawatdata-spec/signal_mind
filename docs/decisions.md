@@ -22,3 +22,7 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Spending caps of $10 a day, $75 a month and $2 a month for each workspace, as settings | The plan recommends $75. The other two are our guesses, to stop a runaway day and one heavy user. |
 | 2026-12-28 | Only the ranking task may be given private data, and never on a model that keeps its inputs | Claude Opus 5.6 requires 30 days of retention. The gateway enforces this, so a changed setting cannot undo it. |
 | 2026-12-28 | No automatic switch to another model when one refuses | The refusal has a name, so the caller decides. Batches cannot switch anyway. |
+| 2026-12-28 | A site's name is looked up once, checked, and that address is used for the connection | Checking and then letting the HTTP client look again leaves a gap in which the answer can change. |
+| 2026-12-28 | Items older than 30 days are not added | Many feeds list every post ever made, and each new item costs model time later. |
+| 2026-12-28 | Live collecting is off unless `COLLECT_SOURCES` is true | Laptops and test runs should not poll other people's sites. |
+| 2026-12-28 | Finished jobs are deleted from the queue, and failed ones stay until someone retries them | `job_run` keeps the history, so the queue holds only what still needs work. |

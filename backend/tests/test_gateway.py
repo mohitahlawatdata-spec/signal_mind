@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from signalmind.accounts import ensure_personal_workspace
 from signalmind.db import system_session
-from signalmind.jobs import app as jobs_app
+from signalmind.jobs import create_jobs_app
 from signalmind.llm import (
     Answer,
     BadFormat,
@@ -313,21 +313,21 @@ async def test_calls_at_the_same_time_cannot_pass_a_cap_together(
 
 
 async def test_a_job_waits_at_a_cap_instead_of_failing(
-    settings: Settings, monkeypatch: pytest.MonkeyPatch, make_gateway: MakeGateway
+    settings: Settings, make_gateway: MakeGateway
 ) -> None:
     gateway = make_gateway(StandInModel({"triage": GOOD}), llm_daily_cap_usd=Decimal(0))
     blueprint = procrastinate.Blueprint()
 
-    @blueprint.task(name="sort", retry=PauseAtCap())
+    @blueprint.task(name="sort", queue="example", retry=PauseAtCap())
     async def sort() -> None:
         await gateway.run(triage())
 
-    monkeypatch.setitem(jobs_app.BLUEPRINTS, "example", blueprint)
-    app = jobs_app.create_jobs_app(settings.database_url)
+    app = create_jobs_app(settings.database_url)
+    app.add_tasks_from(blueprint, namespace="example")
     async with app.open_async():
         await app.configure_task("example:sort").defer_async()
-        await app.run_worker_async(wait=False, install_signal_handlers=False)
-        [job] = await app.job_manager.list_jobs_async()
+        await app.run_worker_async(queues=["example"], wait=False, install_signal_handlers=False)
+        [job] = await app.job_manager.list_jobs_async(queue="example")
 
     assert job.status == "todo"
     assert job.scheduled_at is not None
@@ -570,23 +570,22 @@ def test_the_newest_prompt_is_used_and_any_edit_changes_its_version(tmp_path: Pa
 
 async def test_a_job_and_its_model_calls_share_a_trace(
     settings: Settings,
-    monkeypatch: pytest.MonkeyPatch,
     make_gateway: MakeGateway,
     spans: InMemorySpanExporter,
 ) -> None:
     gateway = make_gateway(StandInModel({"triage": GOOD}))
     blueprint = procrastinate.Blueprint()
 
-    @blueprint.task(name="sort")
+    @blueprint.task(name="sort", queue="example")
     async def sort() -> None:
         await gateway.run(triage())
         raise RuntimeError("PRIVATE-TEXT")
 
-    monkeypatch.setitem(jobs_app.BLUEPRINTS, "example", blueprint)
-    app = jobs_app.create_jobs_app(settings.database_url)
+    app = create_jobs_app(settings.database_url)
+    app.add_tasks_from(blueprint, namespace="example")
     async with app.open_async():
         await app.configure_task("example:sort").defer_async()
-        await app.run_worker_async(wait=False, install_signal_handlers=False)
+        await app.run_worker_async(queues=["example"], wait=False, install_signal_handlers=False)
 
     [call, job] = spans.get_finished_spans()
     assert (call.name, job.name) == ("model call triage", "job example:sort")

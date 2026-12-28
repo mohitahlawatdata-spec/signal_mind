@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     web_origin: str = "http://localhost:3000"
     api_host: str = "127.0.0.1"
     api_port: int = 8000
+    # Off by default, so a laptop or a test run does not poll live sites.
+    collect_sources: bool = False
+    # Optional. Raises GitHub's limit from 60 to 5,000 requests an hour.
+    github_token: SecretStr | None = None
 
     anthropic_api_key: SecretStr | None = None
     # Sorts, compares, checks and ranks

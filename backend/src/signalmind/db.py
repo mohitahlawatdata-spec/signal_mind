@@ -13,6 +13,7 @@ as the workspace role with no workspace chosen, and sees no private rows.
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime
+from importlib import import_module
 from typing import Any, get_args
 from uuid import UUID
 
@@ -48,10 +49,14 @@ def sqlalchemy_url(database_url: PostgresDsn) -> URL:
 
 
 def create_engine(database_url: PostgresDsn) -> AsyncEngine:
+    # A row that refers to a table in a module nobody imported could not be written.
+    import_module("signalmind.tables")
     engine = create_async_engine(
         sqlalchemy_url(database_url),
         pool_pre_ping=True,
         connect_args={"connect_timeout": 5},
+        # Errors would otherwise carry source text and private values into the logs.
+        hide_parameters=True,
     )
     event.listen(engine.sync_engine, "connect", _start_with_least_rights)
     return engine

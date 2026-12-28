@@ -1,5 +1,7 @@
 """What the tables and their few functions promise, apart from isolation."""
 
+import subprocess
+import sys
 import uuid
 from datetime import date
 
@@ -103,6 +105,16 @@ async def test_a_source_address_holds_no_password(
     else:
         with pytest.raises(IntegrityError, match="ck_source_url"):
             await add()
+
+
+def test_a_process_that_imports_one_module_still_knows_every_table() -> None:
+    # A fresh process, because the tests themselves have imported everything.
+    code = """
+from signalmind.db import Base, create_engine
+create_engine("postgresql://nobody@localhost/nothing")
+Base.metadata.sorted_tables
+"""
+    subprocess.run([sys.executable, "-W", "error", "-c", code], check=True)  # noqa: S603
 
 
 async def test_loading_sample_data_twice_changes_nothing(database: PostgresDsn) -> None:
