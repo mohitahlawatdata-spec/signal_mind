@@ -7,12 +7,16 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from psycopg import sql
 from pydantic import PostgresDsn
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from signalmind.api import create_app
 from signalmind.db import create_engine
 from signalmind.settings import Settings
+
+from .signed_in import Site
 
 # A server where the tests may create and drop their own databases. The default is
 # the one from `docker compose up -d --wait db`.
@@ -57,3 +61,11 @@ async def engine(database: PostgresDsn) -> AsyncIterator[AsyncEngine]:
     engine = create_engine(database)
     yield engine
     await engine.dispose()
+
+
+@pytest.fixture
+def site(settings: Settings) -> Iterator[Site]:
+    """The API with a stand-in sign-in service."""
+    app = create_app(settings)
+    with TestClient(app) as client:
+        yield Site(app, client, settings)
