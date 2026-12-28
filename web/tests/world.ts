@@ -4,6 +4,9 @@ import type { Account } from "@/lib/api";
 
 export const router = { push: vi.fn(), replace: vi.fn() };
 
+/** The part of the page's address after "?". Set it before rendering. */
+export const address = { query: "" };
+
 const SESSION = { access_token: "the-token" };
 type Listener = (event: string, session: typeof SESSION | null) => void;
 const listeners = new Set<Listener>();
@@ -32,6 +35,7 @@ export function resetWorld() {
   listeners.clear();
   sessionStorage.clear();
   window.location.hash = "";
+  address.query = "";
   supabase.getSession.mockResolvedValue({ data: { session: SESSION } });
   supabase.signInWithOtp.mockResolvedValue({ error: null });
   supabase.verifyOtp.mockResolvedValue({ error: null });
@@ -60,7 +64,12 @@ export const READY_ACCOUNT: Account = {
   next_brief_at: "2027-01-05T08:00:00Z",
 };
 
-export type Call = { route: string; body: unknown; token: string | null };
+export type Call = {
+  route: string;
+  query: string;
+  body: unknown;
+  token: string | null;
+};
 
 /** Answers the API's routes, given as "GET /account". Returns every call it gets. */
 export function stubApi(
@@ -68,10 +77,11 @@ export function stubApi(
 ): Call[] {
   const calls: Call[] = [];
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-    const route = `${init.method} ${new URL(url).pathname}`;
+    const { pathname, search } = new URL(url);
+    const route = `${init.method} ${pathname}`;
     const body: unknown = init.body && JSON.parse(init.body as string);
     const token = new Headers(init.headers).get("Authorization");
-    calls.push({ route, body, token });
+    calls.push({ route, query: search, body, token });
     const answer = routes[route];
     if (!answer) throw new Error(`the test has no answer for ${route}`);
     const result = answer(body as never);

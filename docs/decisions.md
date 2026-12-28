@@ -23,3 +23,6 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Docker Compose runs the real Supabase Auth server | Sign-in is tested as it will run, without an account. |
 | 2026-12-28 | The time of the next brief is worked out from the profile when needed, never stored | A changed setting applies to the very next brief. |
 | 2026-12-28 | One fixed list of topics for events and preferences | A preference always matches something. |
+| 2026-12-28 | People can open and search only events from their own approved, due briefs | A reviewer can still take back what has not been sent, and nobody learns what others were shown. |
+| 2026-12-28 | Each decision about a project match is a row in `recommendation_change` | `updated_at` alone would lose what was decided before. |
+| 2026-12-28 | Search reads the text of a person's own events, with no search index | A person has at most a few thousand. Add an index if it gets slow. |

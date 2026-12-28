@@ -10,6 +10,7 @@ import { Loading } from "./states";
 
 const PAGES = [
   { href: "/", label: "Today" },
+  { href: "/past", label: "Past" },
   { href: "/projects", label: "Projects" },
   { href: "/sources", label: "Sources" },
   { href: "/settings", label: "Settings" },

@@ -1,7 +1,7 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 
-import { resetWorld, router, supabase } from "./world";
+import { address, resetWorld, router, supabase } from "./world";
 
 // Sign-in and navigation are the two things around the pages that tests replace.
 vi.mock("@/lib/auth", () => ({
@@ -11,7 +11,7 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
   usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(address.query),
 }));
 
 // jsdom has no page to scroll.
