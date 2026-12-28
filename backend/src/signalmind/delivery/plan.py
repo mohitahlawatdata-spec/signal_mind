@@ -127,7 +127,9 @@ async def _follow_settings(
 
 
 async def start_brief(session: WorkspaceSession, wanted: ToBuild) -> UUID | None:
-    """The draft to fill, or None if that day's brief was built before."""
+    """The draft to fill, or None if that day's brief was built before, or its reader has left."""
+    if await session.get(Member, wanted.member_id) is None:
+        return None
     await session.execute(
         insert(Brief)
         .values(member_id=wanted.member_id, brief_date=wanted.brief_date, send_at=wanted.send_at)

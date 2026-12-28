@@ -18,6 +18,8 @@ from signalmind.quality.scores import Better, Measure
 Kind = Literal["real", "rehearsal"]
 _UNITS = {"count": "{:.0f}", "usd": "${:.4f}"}
 _WIDTH = 52
+_BACKEND = Path(__file__).parents[3]
+RESULTS = _BACKEND / "quality_results"
 
 
 class Score(BaseModel):

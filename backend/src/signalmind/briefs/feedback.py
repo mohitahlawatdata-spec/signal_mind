@@ -1,5 +1,6 @@
-"""What a member did with an event: rated it or saved it. Email and web both record it here."""
+"""What a member did: opened, rated or saved. Email and web both record it here."""
 
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import delete, exists, func, select
@@ -12,6 +13,7 @@ from signalmind.briefs.tables import (
     FeedbackChannel,
     Rating,
     SavedItem,
+    Visit,
 )
 from signalmind.db import WorkspaceSession
 
@@ -82,4 +84,12 @@ async def save_event(session: WorkspaceSession, member_id: UUID, event_id: UUID)
 async def unsave_event(session: WorkspaceSession, member_id: UUID, event_id: UUID) -> None:
     await session.execute(
         delete(SavedItem).where(SavedItem.member_id == member_id, SavedItem.event_id == event_id)
+    )
+
+
+async def record_visit(session: WorkspaceSession, member_id: UUID) -> None:
+    await session.execute(
+        insert(Visit)
+        .values(member_id=member_id, day=datetime.now(UTC).date())
+        .on_conflict_do_nothing()
     )

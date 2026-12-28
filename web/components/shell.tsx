@@ -5,11 +5,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 
 import { Brand } from "./brand";
+import { LegalLinks } from "./legal-links";
 import { useSession } from "./session";
 import { Loading } from "./states";
 
 const PAGES = [
   { href: "/", label: "Today" },
+  { href: "/past", label: "Past" },
   { href: "/projects", label: "Projects" },
   { href: "/sources", label: "Sources" },
   { href: "/settings", label: "Settings" },
@@ -66,6 +68,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </nav>
       <main id="content" tabIndex={-1}>
         {children}
+        <LegalLinks />
       </main>
     </div>
   );

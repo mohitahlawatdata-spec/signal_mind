@@ -12,7 +12,7 @@ Commands and layout are in `README.md`. Reasons for the main choices are in `doc
 ## Modules
 
 Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says what it owns:
-`sources`, `events`, `briefs`, `delivery`, `accounts`, `llm`, `jobs`, `quality`.
+`sources`, `events`, `briefs`, `delivery`, `accounts`, `llm`, `jobs`, `quality`, `privacy`, `alarms`.
 
 - A change stays in its own module and adds its own migration. If it touches another module's tables
   or public functions, say so in the pull request.
@@ -29,10 +29,16 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   raises `JobFailure` for a failure it understands. It can run twice, so make repeating it harmless.
 - Sources: fetch an address only through `sources/fetch.py`. Add a source to `sources/starter.py` only
   after checking its terms, with a row in `docs/source-rights.md`.
-- Settings: add a typed field to `settings.py` and a line to `.env.example`.
+- Settings: add a typed field to `settings.py` and a line to `.env.example`. If a deploy cannot start
+  without it, add it to each service that needs it in `render.yaml`. A secret gets a row in `docs/staging.md`.
+- A new kind of alert gets a guide in `docs/alerts.md`.
+- Log at ERROR only what a person should be emailed about; `alerts.py` sends it. Otherwise use WARNING.
 - The web app calls the API only through `web/lib/api.ts`, and never the database.
 - A web page for signed-in people goes in `web/app/(app)/`, which adds the navigation. Use the
   loading, empty and error states in `components/states.tsx`, and the colours in `globals.css`.
+- A rating is recorded only through `rate_event` in `briefs`, whether it comes from email or the web.
+- A page shows a brief, or an event from one, only through the functions in `briefs/reading.py`. They leave
+  out whatever is not approved and due.
 - Topics are the keys in `events/topics.py`, for both events and preferences.
 
 ## Database
@@ -40,6 +46,8 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
 - Application tables go in the `signalmind` schema (`APP_SCHEMA`), queue tables in `jobs`, and
   nothing in `public`.
 - Database code is async. Every migration has a working `downgrade`.
+- The previous version runs while a migration is applied, so do not remove or rename what it still uses.
+- Staging allows 15 database connections in all, so keep to the pool sizes in `db.py` and `jobs/app.py`.
 - Migrations form one line. If another one merged first, point your `down_revision` at it.
 - Private data is reached only through `workspace_session`, and shared content and operations records
   are written only through `system_session`. A function that reads private tables takes a
@@ -49,6 +57,9 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   Add a row for each sample person in `sample_data.py`; `tests/test_isolation.py` then covers it.
 - Tables are described in each module's `tables.py`. A new module's tables also go in
   `signalmind/tables.py`. `alembic revision --autogenerate` drafts a migration, without security.
+- Deleting an account must leave nothing: what is not in a table with a `workspace_id` goes in the
+  `delete_account` function. Keep private text out of a job's arguments.
+- A new use of personal data, or a new service that gets some, also changes the privacy page.
 - Anything that touches private data has a test that another workspace cannot read, change or delete it.
 
 ## Model calls

@@ -146,6 +146,10 @@ async def _current_user(
         if not await is_invited(system, identity.email):
             raise HTTPException(403, "This address is not on the invite list.")
         workspace_id = await ensure_personal_workspace(system, identity.user_id, identity.email)
+        # Deleting an account also removes the invite. If that happened just now, the line above
+        # made a new workspace, and this error takes it back.
+        if not await is_invited(system, identity.email):
+            raise HTTPException(403, "This address is not on the invite list.")
     async with workspace_session(engine, workspace_id) as own:
         member_id = (
             await own.scalars(select(Member.id).where(Member.user_id == identity.user_id))

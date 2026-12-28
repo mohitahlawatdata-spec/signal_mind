@@ -25,7 +25,7 @@ export function ProjectList() {
                 <li key={project.id}>
                   <div className="grow">
                     <h2>
-                      <Link href={`/projects/edit?id=${project.id}`}>
+                      <Link href={`/projects/view?id=${project.id}`}>
                         {project.name}
                       </Link>
                     </h2>

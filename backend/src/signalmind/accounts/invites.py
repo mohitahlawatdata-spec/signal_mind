@@ -3,7 +3,7 @@ the API checks it on every request, so removing someone shuts them out at once."
 
 from collections.abc import Sequence
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.dialects.postgresql import insert
 
 from signalmind.accounts.tables import Invite
@@ -15,7 +15,8 @@ def _tidy(email: str) -> str:
 
 
 async def is_invited(session: SystemSession, email: str) -> bool:
-    return await session.get(Invite, _tidy(email)) is not None
+    found: bool | None = await session.scalar(select(exists().where(Invite.email == _tidy(email))))
+    return bool(found)
 
 
 async def invite(session: SystemSession, email: str) -> None:

@@ -54,3 +54,22 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Reports up to 10 days apart can be one event. It was 7 | With 7 days, 35 of the 105 repeats in the labelled set could never merge. Two databases of advisories copy each other late, so for other news the gain may be smaller. |
 | 2026-12-28 | Still no pgvector | With every answer right, text search let all 105 labelled repeats merge, so finding similar items is not what holds merging back. A real run can still change this. |
 | 2026-12-28 | A claim that a person is unsure about counts as not supported | A reader would doubt it too. |
+| 2026-12-28 | People can open and search only events from their own approved, due briefs | A reviewer can still take back what has not been sent, and nobody learns what others were shown. |
+| 2026-12-28 | Each decision about a project match is a row in `recommendation_change` | `updated_at` alone would lose what was decided before. |
+| 2026-12-28 | Search reads the text of a person's own events, with no search index | A person has at most a few thousand. Add an index if it gets slow. |
+| 2026-12-28 | YouTube is a separate list of links: no model reads it, and the database refuses a video in an event or claim | YouTube's rules limit combining its data with other data and across channels. |
+| 2026-12-28 | Videos are deleted 30 days after we first stored them, even if they are still listed | Past briefs copy the title, so refreshing the item alone would not be enough. |
+| 2026-12-28 | A YouTube channel that a user adds is switched on without a review | Every channel has the same terms, unlike blogs and repositories. |
+| 2026-12-28 | A paper found through Hugging Face links to arXiv | The same paper from both has one address, so it is recognised as one. |
+| 2026-12-28 | Render and Supabase, both in Singapore | Render has no region in India, and the API should be next to its database. |
+| 2026-12-28 | The API and the worker both migrate before they deploy, one at a time | Either may deploy first, and neither should start on an old database. |
+| 2026-12-28 | Render restarts the API on `/health/live`, and the uptime check watches `/health` | A stopped worker or database should raise an alert, not restart the API. |
+| 2026-12-28 | Sentry for error alerts and the uptime check, without error messages | One free account does both. An error's message can quote private data. |
+| 2026-12-28 | No named prepared statements | A pooler can hand over a connection on which those names are taken. |
+| 2026-12-28 | An account is deleted at once by one database function, with its invite, queued jobs, private feed addresses and sign-in record | Several steps could stop half-way. Without the invite, a sign-in token that is still valid cannot make the account again. |
+| 2026-12-28 | The export finds the private tables from their definitions | A table added later is included without anyone having to remember it. |
+| 2026-12-28 | We store on which days someone opened something, and not what | "Do people come back" is one of the five targets. It needs no more than this. |
+| 2026-12-28 | Each kind of problem raises at most one alert a day, for as long as it lasts | Sentry alone would email once and then stay silent. |
+| 2026-12-28 | The API measures the queue's delay, not the worker | A stuck worker cannot report that it is stuck. |
+| 2026-12-28 | YouTube channels are polled only while someone follows them, and user-added sources that nobody follows are deleted | They cost quota, and an address that someone typed can be private. |
+| 2026-12-28 | The legal pages say that they are drafts until a lawyer has approved them | Nobody should mistake our words for checked ones. |

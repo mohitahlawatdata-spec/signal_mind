@@ -1,3 +1,8 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import psycopg
 from alembic import command
 from alembic.script import ScriptDirectory
@@ -33,6 +38,18 @@ def test_migrations_form_one_line(empty_database: PostgresDsn) -> None:
     merge must point its `down_revision` at the first."""
     script = ScriptDirectory.from_config(alembic_config(empty_database))
     assert len(script.get_heads()) == 1
+
+
+def test_two_deploys_can_migrate_at_the_same_time(empty_database: PostgresDsn) -> None:
+    """The API and the worker deploy together, and each migrates first."""
+    environment = os.environ | {"DATABASE_URL": str(empty_database)}
+    alembic = [sys.executable, "-m", "alembic", "upgrade", "head"]
+    root = Path(__file__).parents[1]
+    deploys = [
+        subprocess.Popen(alembic, cwd=root, env=environment)  # noqa: S603
+        for _ in range(3)
+    ]
+    assert [deploy.wait(timeout=60) for deploy in deploys] == [0, 0, 0]
 
 
 def test_the_tables_in_the_code_match_the_migrations(database: PostgresDsn) -> None:

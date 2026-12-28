@@ -9,6 +9,8 @@ import {
 } from "@/components/settings-forms";
 import { signOut } from "@/lib/auth";
 
+import { YourData } from "./your-data";
+
 export function SettingsForms() {
   const { account } = useSession();
   return (
@@ -37,6 +39,10 @@ export function SettingsForms() {
         <button type="button" className="button" onClick={signOut}>
           Sign out
         </button>
+      </section>
+      <section aria-labelledby="data">
+        <h2 id="data">Your data</h2>
+        <YourData />
       </section>
     </>
   );

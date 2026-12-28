@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     collect_sources: bool = False
     # Optional. Raises GitHub's limit from 60 to 5,000 requests an hour.
     github_token: SecretStr | None = None
+    # A Google API key. Without it, YouTube channels are not polled.
+    youtube_api_key: SecretStr | None = None
 
     anthropic_api_key: SecretStr | None = None
     # Sorts, compares, checks and ranks
@@ -90,6 +92,12 @@ class Settings(BaseSettings):
         if not any(getattr(self, name) for name in type(self).model_fields if "_weight_" in name):
             raise ValueError("At least one RANK_WEIGHT must be above 0")
         return self
+
+    # Where error alerts go. Without it there are none.
+    sentry_dsn: SecretStr | None = None
+    environment: str = "local"
+    # Set by Render, our hosting service: the commit that is running.
+    render_git_commit: str | None = None
 
 
 @lru_cache

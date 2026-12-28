@@ -10,6 +10,8 @@
 
 from signalmind.briefs.compose import compose_brief
 from signalmind.briefs.feedback import clear_rating, rate_event
+from signalmind.briefs.links import router as links_router
+from signalmind.briefs.routes import router
 from signalmind.briefs.tables import (
     Brief,
     BriefItem,
@@ -18,8 +20,10 @@ from signalmind.briefs.tables import (
     FeedbackChannel,
     Rating,
     Recommendation,
+    RecommendationChange,
     RecommendationStatus,
     SavedItem,
+    Visit,
 )
 
 __all__ = [
@@ -30,9 +34,13 @@ __all__ = [
     "FeedbackChannel",
     "Rating",
     "Recommendation",
+    "RecommendationChange",
     "RecommendationStatus",
     "SavedItem",
+    "Visit",
     "clear_rating",
     "compose_brief",
+    "links_router",
     "rate_event",
+    "router",
 ]

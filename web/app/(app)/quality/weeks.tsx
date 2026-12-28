@@ -18,7 +18,7 @@ const MEASURES: Measure[] = [
   {
     name: "Came back",
     about:
-      "People who rated something the week before, and again. Target 50%. Opening a brief is not recorded yet.",
+      "People who opened or rated something the week before, and again. Target 50%. Reading only the email does not count.",
     share: (week) => week.came_back,
   },
   {

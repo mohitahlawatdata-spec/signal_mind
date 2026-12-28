@@ -5,9 +5,10 @@ import { expect, test, vi } from "vitest";
 import AppLayout from "@/app/(app)/layout";
 import TodayPage from "@/app/(app)/page";
 import SettingsPage from "@/app/(app)/settings/page";
+import { Links } from "@/components/links";
 import { ProjectForm } from "@/components/project-form";
 import { Sources } from "@/components/sources";
-import type { Settings, Source } from "@/lib/api";
+import type { Link, NewLink, Settings, Source } from "@/lib/api";
 
 import {
   NEW_ACCOUNT,
@@ -30,13 +31,17 @@ const openToday = () =>
   );
 
 test("shows when the next brief comes, inside the navigation", async () => {
-  stubApi({ "GET /account": () => READY_ACCOUNT });
+  stubApi({
+    "GET /account": () => READY_ACCOUNT,
+    "GET /briefs/latest": () => null,
+  });
   openToday();
   await screen.findByText(/Tuesday.*5.*8:00/);
   const nav = screen.getByRole("navigation", { name: "Main" });
   const links = within(nav).getAllByRole("link");
   expect(links.map((link) => link.textContent)).toEqual([
     "Today",
+    "Past",
     "Projects",
     "Sources",
     "Settings",
@@ -65,7 +70,10 @@ test("clears a session that the API refuses", async () => {
 });
 
 test("follows a sign-out in another tab", async () => {
-  stubApi({ "GET /account": () => READY_ACCOUNT });
+  stubApi({
+    "GET /account": () => READY_ACCOUNT,
+    "GET /briefs/latest": () => null,
+  });
   openToday();
   await screen.findByRole("navigation");
   act(() => tellAuth("SIGNED_OUT"));
@@ -86,7 +94,10 @@ test("keeps the session and offers a retry when the API is down", async () => {
   openToday();
   await screen.findByText(/did not answer/);
   expect(supabase.signOut).not.toHaveBeenCalled();
-  stubApi({ "GET /account": () => READY_ACCOUNT });
+  stubApi({
+    "GET /account": () => READY_ACCOUNT,
+    "GET /briefs/latest": () => null,
+  });
   await press("Try again");
   await screen.findByRole("heading", { name: "Today" });
 });
@@ -159,6 +170,46 @@ test("adds a source, says it waits for review, and removes it", async () => {
 
   await press("Remove owner/name");
   await screen.findByText(/Nothing yet/);
+});
+
+test("adds a link with a note, and removes it", async () => {
+  let links: Link[] = [];
+  const calls = stubApi({
+    "GET /links": () => links,
+    "POST /links": (link: NewLink) => {
+      if (link.address === "bad")
+        return refuse(422, "This is not a web address.");
+      const added = { ...link, id: "l1", address: `https://${link.address}` };
+      links = [added];
+      return added;
+    },
+    "DELETE /links/l1": () => {
+      links = [];
+    },
+  });
+  render(<Links />);
+  await screen.findByText(/None yet/);
+  const address = screen.getByLabelText("Link");
+  await userEvent.type(address, "bad");
+  await userEvent.type(screen.getByLabelText("Title"), "A guide");
+  await userEvent.type(screen.getByLabelText(/Note/), "For Monday");
+  await press("Add link");
+  await screen.findByText("This is not a web address.");
+  await userEvent.clear(address);
+  await userEvent.type(address, "example.com/guide");
+  await press("Add link");
+
+  const link = await screen.findByRole("link", { name: "A guide" });
+  expect(link.getAttribute("href")).toBe("https://example.com/guide");
+  await screen.findByText("For Monday");
+  expect(calls.at(-2)?.body).toEqual({
+    address: "example.com/guide",
+    title: "A guide",
+    note: "For Monday",
+  });
+
+  await press("Remove A guide");
+  await screen.findByText(/None yet/);
 });
 
 test("names the field when the API refuses a project", async () => {

@@ -31,7 +31,7 @@ from signalmind.llm import (
 from signalmind.quality.claims import add_sample, draw_claims, latest_sample
 from signalmind.quality.labelled import load_labelled_set
 from signalmind.quality.rehearsal import rehearsal_model
-from signalmind.quality.report import Made, Result, as_scores, load_last, report, save
+from signalmind.quality.report import RESULTS, Made, Result, as_scores, load_last, report, save
 from signalmind.quality.run import run_labelled_set, scratch_engine
 from signalmind.quality.scores import score, score_code_alone, why_apart
 from signalmind.settings import Settings, get_settings
@@ -39,7 +39,6 @@ from signalmind.settings import Settings, get_settings
 # "db" is PostgreSQL's name inside Docker Compose.
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "db"}
 _BACKEND = Path(__file__).parents[3]
-RESULTS = _BACKEND / "quality_results"
 ANSWERS = _BACKEND / ".model_answers"
 
 

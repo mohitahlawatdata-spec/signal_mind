@@ -12,9 +12,13 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from signalmind.db import system_session
+from signalmind.sources import arxiv, hugging_face
+from signalmind.sources.arxiv import arxiv_url
 from signalmind.sources.tables import AccessMethod, ContentLevel, Source, SourceKind, SourcePolicy
 
 GITHUB_TERMS = "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service"
+ARXIV_TERMS = "https://info.arxiv.org/help/api/tou.html"
+HUGGING_FACE_TERMS = "https://huggingface.co/terms-of-service"
 
 
 @dataclass(frozen=True)
@@ -29,6 +33,7 @@ class StarterSource:
     terms_url: str
     checked_on: date
     keep_days: int | None = None
+    poll_minutes: int = 60
 
 
 def _releases(name: str, repository: str) -> StarterSource:
@@ -46,6 +51,37 @@ def _releases(name: str, repository: str) -> StarterSource:
     )
 
 
+def _papers(name: str, category: str, *keywords: str) -> StarterSource:
+    """Titles and abstracts, which arXiv puts in the public domain. The papers are not."""
+    return StarterSource(
+        kind="arxiv",
+        name=name,
+        url=arxiv_url(category, *keywords),
+        access_method="api",
+        may_store="summary_only",
+        model_may_process=True,
+        attribution="The paper's authors, on arXiv",
+        terms_url=ARXIV_TERMS,
+        checked_on=date(2026, 12, 28),
+        poll_minutes=arxiv.POLL_MINUTES,
+    )
+
+
+def _trending(name: str, url: str, attribution: str) -> StarterSource:
+    return StarterSource(
+        kind="hugging_face",
+        name=name,
+        url=url,
+        access_method="api",
+        may_store="summary_only",
+        model_may_process=True,
+        attribution=attribution,
+        terms_url=HUGGING_FACE_TERMS,
+        checked_on=date(2026, 12, 28),
+        poll_minutes=hugging_face.POLL_MINUTES,
+    )
+
+
 STARTER_SOURCES = (
     _releases("Anthropic Python SDK", "anthropics/anthropic-sdk-python"),
     _releases("Google Gen AI Python SDK", "googleapis/python-genai"),
@@ -59,6 +95,21 @@ STARTER_SOURCES = (
     _releases("PyTorch", "pytorch/pytorch"),
     _releases("Transformers", "huggingface/transformers"),
     _releases("vLLM", "vllm-project/vllm"),
+    # Few words each, because every paper costs model time. The counts are not known yet.
+    _papers("arXiv: agents", "cs.AI", "LLM agent", "agent framework"),
+    _papers("arXiv: coding with models", "cs.SE", "coding agent", "code generation"),
+    _papers("arXiv: retrieval", "cs.IR", "retrieval-augmented"),
+    _papers("arXiv: speed and cost", "cs.LG", "LLM inference", "speculative decoding"),
+    _trending(
+        "Hugging Face: trending models",
+        hugging_face.TRENDING_MODELS,
+        "The model's publisher, on Hugging Face",
+    ),
+    _trending(
+        "Hugging Face: trending papers",
+        hugging_face.TRENDING_PAPERS,
+        "The paper's authors, found through Hugging Face",
+    ),
 )
 
 
@@ -83,6 +134,7 @@ async def add_starter_sources(engine: AsyncEngine) -> None:
                 )
             ).one()
             source.name = starter.name
+            source.poll_minutes = starter.poll_minutes
             policy = await session.get(SourcePolicy, source.id)
             if policy is None:
                 policy = SourcePolicy(source_id=source.id)

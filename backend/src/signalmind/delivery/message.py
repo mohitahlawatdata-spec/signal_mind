@@ -104,6 +104,11 @@ def _notes(item: ContentItem) -> list[tuple[str, str]]:
     return [(label, value) for label, value in notes if value]
 
 
+# YouTube's API terms ask for these wherever its videos are listed.
+_YOUTUBE_LINKS = (
+    ("YouTube's terms", "https://www.youtube.com/t/terms"),
+    ("Google's privacy policy", "https://policies.google.com/privacy"),
+)
 _WHY_THIS_EMAIL = f"You get this because you set up a brief at {PRODUCT}."
 
 
@@ -125,17 +130,18 @@ def _brief_text(content: BriefContent, links: Links) -> str:
     if content.videos:
         parts.append(
             "\n".join(
-                ["New videos", ""]
+                ["New videos on YouTube", ""]
                 + [
                     f"- {_one_line(item.title)} ({s.attribution}): {s.url}"
                     for item in content.videos
                     for s in item.sources
                 ]
+                + ["", *(f"{label}: {url}" for label, url in _YOUTUBE_LINKS)]
             )
         )
     parts.append(
         f"--\n{_WHY_THIS_EMAIL}\nChange the time or topics: {links.web}/settings/\n"
-        f"Unsubscribe: {links.unsubscribe}"
+        f"Unsubscribe: {links.unsubscribe}\nPrivacy: {links.web}/privacy/"
     )
     return "\n\n\n".join(parts) + "\n"
 
@@ -191,13 +197,16 @@ def _brief_html(content: BriefContent, links: Links) -> str:
             for item in content.videos
             for s in item.sources
         )
+        terms = " · ".join(_anchor(url, label) for label, url in _YOUTUBE_LINKS)
         sections.append(
-            f'<h2 style="margin:0 0 12px;font-size:16px">New videos</h2>{_paragraph(videos)}'
+            '<h2 style="margin:0 0 12px;font-size:16px">New videos on YouTube</h2>'
+            f"{_paragraph(videos)}{_paragraph(terms, 'font-size:14px')}"
         )
     footer = (
         f"{_WHY_THIS_EMAIL}<br>"
         f"{_anchor(f'{links.web}/settings/', 'Change the time or topics')} · "
-        f"{_anchor(links.unsubscribe, 'Unsubscribe')}"
+        f"{_anchor(links.unsubscribe, 'Unsubscribe')} · "
+        f"{_anchor(f'{links.web}/privacy/', 'Privacy')}"
     )
     return _page(day_name(content.brief_date), sections, footer)
 

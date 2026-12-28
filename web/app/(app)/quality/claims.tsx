@@ -113,7 +113,7 @@ function Checking({ sample }: { sample: ClaimSample }) {
           `, ${percent({ count: supported, out_of: checked })} of them supported`}
         . The target is 95%, and &ldquo;not sure&rdquo; counts as no.
       </p>
-      <article className="claim" aria-labelledby="claim">
+      <article className="check" aria-labelledby="claim">
         <p className="quiet">
           Claim {at + 1} of {claims.length} · {claim.event_title}
         </p>

@@ -37,6 +37,9 @@ ROUTES = [
     ("PATCH", "/account"),
     ("PUT", "/account/emails"),
     ("POST", "/account/finish-onboarding"),
+    ("GET", "/account/export"),
+    ("DELETE", "/account"),
+    ("PUT", "/visits/today"),
     ("GET", "/account/sources"),
     ("POST", "/account/sources"),
     ("PUT", "/account/sources/7f3f1c1e-0000-4000-8000-000000000000"),
@@ -48,10 +51,27 @@ ROUTES = [
     ("DELETE", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
     *REVIEW_ROUTES,
     *QUALITY_ROUTES,
+    ("GET", "/projects/7f3f1c1e-0000-4000-8000-000000000000/matches"),
+    ("GET", "/briefs"),
+    ("GET", "/briefs/latest"),
+    ("GET", "/briefs/7f3f1c1e-0000-4000-8000-000000000000"),
+    ("GET", "/events"),
+    ("GET", "/events/filters"),
+    ("GET", "/events/7f3f1c1e-0000-4000-8000-000000000000"),
+    ("POST", "/events/7f3f1c1e-0000-4000-8000-000000000000/opened"),
+    ("PUT", "/events/7f3f1c1e-0000-4000-8000-000000000000/rating"),
+    ("DELETE", "/events/7f3f1c1e-0000-4000-8000-000000000000/rating"),
+    ("PUT", "/events/7f3f1c1e-0000-4000-8000-000000000000/saved"),
+    ("DELETE", "/events/7f3f1c1e-0000-4000-8000-000000000000/saved"),
+    ("PUT", "/recommendations/7f3f1c1e-0000-4000-8000-000000000000/status"),
+    ("GET", "/links"),
+    ("POST", "/links"),
+    ("DELETE", "/links/7f3f1c1e-0000-4000-8000-000000000000"),
 ]
 OPEN = {
     # Pages that say nothing about anyone
     ("GET", "/health"),
+    ("GET", "/health/live"),
     ("GET", "/topics"),
     # Links in emails, which carry their own proof, and Resend's signed reports. They are
     # tested in tests/test_email_links.py and tests/test_receipts.py.

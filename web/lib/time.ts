@@ -35,6 +35,33 @@ export function formatMoment(moment: string, timeZone: string): string {
   return `${day.replace(/(?<!,) /g, "\u00a0")} at ${time.replace(" ", "\u00a0")}`;
 }
 
+/** A brief's date, given as 2027-01-05, like "Tuesday, January 5". Other years are named. */
+export function formatDay(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  const thisYear = date.getUTCFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString([], {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    ...(!thisYear && { year: "numeric" }),
+    timeZone: "UTC",
+  });
+}
+
+/** Like "Jan 5, 2027". */
+export function formatDate(moment: string, timeZone: string): string {
+  return new Date(moment).toLocaleDateString([], {
+    dateStyle: "medium",
+    timeZone,
+  });
+}
+
+/** Today's date in a time zone, as 2027-01-05. */
+export function today(timeZone: string): string {
+  // Sweden writes dates this way.
+  return new Date().toLocaleDateString("sv-SE", { timeZone });
+}
+
 // Browsers still use some names that the places themselves have dropped.
 const RENAMED: Record<string, string> = {
   "Asia/Calcutta": "Asia/Kolkata",

@@ -54,7 +54,15 @@ def create_engine(database_url: PostgresDsn) -> AsyncEngine:
     engine = create_async_engine(
         sqlalchemy_url(database_url),
         pool_pre_ping=True,
-        connect_args={"connect_timeout": 5},
+        # The staging database allows 15 connections in all, and a deploy runs the old and new
+        # versions side by side. An idle API and worker keep at most 2 + (2 + 3) between them.
+        pool_size=2,
+        max_overflow=3,
+        connect_args={
+            "connect_timeout": 5,
+            # A pooler can hand over a connection on which the same statement names are taken.
+            "prepare_threshold": None,
+        },
         # Errors would otherwise carry source text and private values into the logs.
         hide_parameters=True,
     )

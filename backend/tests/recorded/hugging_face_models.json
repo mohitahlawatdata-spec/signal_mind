@@ -1,0 +1,20 @@
+[
+  {
+    "_id": "invented1",
+    "id": "northwind/lark-4-mini",
+    "author": "northwind",
+    "gated": "manual",
+    "pipeline_tag": "text-generation",
+    "library_name": "transformers",
+    "tags": ["transformers", "safetensors", "base_model:northwind/lark-4", "base_model:finetune:northwind/lark-4", "license:apache-2.0", "region:us"],
+    "createdAt": "2026-12-20T10:00:00.000Z"
+  },
+  {
+    "_id": "invented2",
+    "id": "dee-example/untitled",
+    "author": "dee-example",
+    "gated": false,
+    "tags": ["region:us"],
+    "createdAt": "2026-12-21T10:00:00.000Z"
+  }
+]
