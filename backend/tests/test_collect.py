@@ -246,10 +246,9 @@ async def test_the_worker_polls_what_is_due_and_nothing_else(
     await schedule_and_run(collecting)  # Not due again yet
     assert site.polls == ["blog"]
     async with system_session(engine) as session:
-        # The hourly cleanup can come along by itself.
-        runs = (
-            await session.scalars(select(JobRun).where(JobRun.task != "sources:delete_expired"))
-        ).all()
+        # The hourly jobs can come along by themselves.
+        hourly = ("sources:delete_expired", "sources:delete_unfollowed", "alarms:check")
+        runs = (await session.scalars(select(JobRun).where(JobRun.task.not_in(hourly)))).all()
     assert {(run.task, run.status) for run in runs} == {("sources:poll_source", "succeeded")}
     assert all(run.finished_at for run in runs)
 

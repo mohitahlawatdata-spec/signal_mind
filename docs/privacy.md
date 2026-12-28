@@ -15,7 +15,7 @@ python -m signalmind.privacy delete someone@example.com
 | Our database | Everything in their workspace, their invite, their waiting jobs, and feeds that only they had added, at once |
 | Supabase's sign-in | Their user, sessions and log lines, at once, in the same step |
 | Supabase's backups | Gone after 7 days on the Pro plan. After a restore, [delete them again](restore.md#after-any-restore) |
-| Resend | Sent emails stay for up to 30 days. See below |
+| Resend | Sent emails stay for up to 30 days, and in its backups for 7 more. See below |
 | Anthropic | What the model was told is deleted within 30 days, or later if it was flagged |
 | Render's logs | Random IDs only, until the logs expire |
 

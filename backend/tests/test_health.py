@@ -68,6 +68,7 @@ def test_health_is_503_when_a_job_waits_too_long(
 ) -> None:
     report_worker(settings, seconds_ago=10)
     with psycopg.connect(str(settings.database_url)) as connection:
+        connection.execute("SET search_path TO jobs")  # The queue's own triggers need it.
         connection.execute(
             "INSERT INTO jobs.procrastinate_jobs (queue_name, task_name, lock, status)"
             " VALUES ('default', 'busy', 'taken', 'doing')"

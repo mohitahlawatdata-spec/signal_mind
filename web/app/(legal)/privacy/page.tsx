@@ -70,7 +70,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Resend,</strong> in the United States, which sends the emails.
-          It keeps each one for up to 30 days.
+          It keeps each one for up to 30 days, and in its backups for 7 more.
         </li>
         <li>
           <strong>Sentry,</strong> which tells us about errors. We leave out
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <p>
         Until you delete it, or your account. Backups of the database are gone 7
-        days later, and emails at Resend within 30 days. What stays is what each
+        days later, and emails at Resend within 37 days. What stays is what each
         AI call cost, with nothing that says it was for you.
       </p>
 
