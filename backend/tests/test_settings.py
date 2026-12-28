@@ -23,3 +23,21 @@ def test_a_bad_value_is_not_repeated_in_the_error(monkeypatch: pytest.MonkeyPatc
     with pytest.raises(ValidationError) as error:
         Settings()
     assert "not-a-url-but-secret" not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("given", "problem"),
+    [
+        ({}, "EMAIL_FROM"),
+        ({"EMAIL_FROM": "SignalMind <brief@mail.example.org>"}, "REVIEWER_EMAIL"),
+    ],
+)
+def test_real_email_needs_a_sender_and_a_reviewer(
+    monkeypatch: pytest.MonkeyPatch, given: dict[str, str], problem: str
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:secret@host/name")
+    monkeypatch.setenv("RESEND_API_KEY", "re_test")
+    for name, value in given.items():
+        monkeypatch.setenv(name, value)
+    with pytest.raises(ValidationError, match=problem):
+        Settings()

@@ -10,6 +10,11 @@ x-backend: &backend
 x-backend-env: &backend-env
   DATABASE_URL: postgresql://signalmind:signalmind@db:5432/signalmind
   WEB_ORIGIN: http://localhost:${WEB_PORT:-3000}
+  AUTH_URL: http://localhost:${AUTH_PORT:-9999}
+  AUTH_KEYS_URL: http://auth:9999/.well-known/jwks.json
+  API_URL: http://localhost:${API_PORT:-8000}
+  # Briefs go to the inbox at http://localhost:8025, even if .env has a key for Resend.
+  EMAIL_INBOX_URL: http://mail:8025
 
 services:
   db:
@@ -29,13 +34,75 @@ services:
       timeout: 3s
       retries: 30
 
+  # Supabase's sign-in server, so that sign-in works here as it does when deployed. Its
+  # emails go to the inbox at http://localhost:8025 and never leave this machine.
+  auth-setup:
+    <<: *backend
+    environment: *backend-env
+    user: root # A new volume belongs to root.
+    command: ["python", "-m", "signalmind.local_auth", "/auth-config/auth.env"]
+    volumes:
+      - auth-config:/auth-config
+    depends_on:
+      db:
+        condition: service_healthy
+
+  auth:
+    image: supabase/gotrue:v2.200.0
+    command: ["auth", "--config", "/auth-config/auth.env"]
+    environment:
+      API_EXTERNAL_URL: http://localhost:${AUTH_PORT:-9999}
+      GOTRUE_API_HOST: 0.0.0.0
+      PORT: "9999"
+      GOTRUE_DB_DRIVER: postgres
+      DATABASE_URL: postgresql://supabase_auth_admin:signalmind@db:5432/signalmind
+      GOTRUE_SITE_URL: http://localhost:${WEB_PORT:-3000}
+      GOTRUE_URI_ALLOW_LIST: http://localhost:${WEB_PORT:-3000}/**
+      GOTRUE_JWT_ISSUER: http://localhost:${AUTH_PORT:-9999}
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_CORS_ALLOWED_HEADERS: apikey
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED: "true"
+      GOTRUE_HOOK_BEFORE_USER_CREATED_URI: pg-functions://postgres/signalmind/refuse_uninvited
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: "1025"
+      GOTRUE_SMTP_ADMIN_EMAIL: signalmind@example.com
+      GOTRUE_SMTP_SENDER_NAME: SignalMind
+      GOTRUE_SMTP_MAX_FREQUENCY: 5s
+      GOTRUE_MAILER_OTP_EXP: "3600"
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Your SignalMind sign-in link
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: Your SignalMind sign-in link
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://web:3000/email/sign-in.html
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://web:3000/email/sign-in.html
+    ports:
+      - "127.0.0.1:${AUTH_PORT:-9999}:9999"
+    volumes:
+      - auth-config:/auth-config:ro
+    depends_on:
+      auth-setup:
+        condition: service_completed_successfully
+      mail:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9999/health"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:${MAIL_PORT:-8025}:8025"
+
   migrate:
     <<: *backend
     environment: *backend-env
     command: ["alembic", "upgrade", "head"]
     depends_on:
-      db:
-        condition: service_healthy
+      auth-setup: # The migration gives the sign-in server's login the right to check invites.
+        condition: service_completed_successfully
 
   api:
     <<: *backend
@@ -72,12 +139,15 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      mail:
+        condition: service_started
     develop: *backend-watch
 
   web:
     build: ./web
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:-8000}
+      NEXT_PUBLIC_AUTH_URL: http://localhost:${AUTH_PORT:-9999}
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:3000"
     healthcheck:
@@ -99,4 +169,5 @@ services:
           path: ./web/package-lock.json
 
 volumes:
+  auth-config:
   db-data:
