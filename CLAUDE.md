@@ -29,7 +29,9 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   raises `JobFailure` for a failure it understands. It can run twice, so make repeating it harmless.
 - Sources: fetch an address only through `sources/fetch.py`. Add a source to `sources/starter.py` only
   after checking its terms, with a row in `docs/source-rights.md`.
-- Settings: add a typed field to `settings.py` and a line to `.env.example`.
+- Settings: add a typed field to `settings.py` and a line to `.env.example`. If a deploy cannot start
+  without it, add it to each service that needs it in `render.yaml`. A secret gets a row in `docs/staging.md`.
+- Log at ERROR only what a person should be emailed about; `alerts.py` sends it. Otherwise use WARNING.
 - The web app calls the API only through `web/lib/api.ts`, and never the database.
 - A web page for signed-in people goes in `web/app/(app)/`, which adds the navigation. Use the
   loading, empty and error states in `components/states.tsx`, and the colours in `globals.css`.
@@ -43,6 +45,8 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
 - Application tables go in the `signalmind` schema (`APP_SCHEMA`), queue tables in `jobs`, and
   nothing in `public`.
 - Database code is async. Every migration has a working `downgrade`.
+- The previous version runs while a migration is applied, so do not remove or rename what it still uses.
+- Staging allows 15 database connections in all, so keep to the pool sizes in `db.py` and `jobs/app.py`.
 - Migrations form one line. If another one merged first, point your `down_revision` at it.
 - Private data is reached only through `workspace_session`, and shared content and operations records
   are written only through `system_session`. A function that reads private tables takes a

@@ -93,6 +93,12 @@ class Settings(BaseSettings):
             raise ValueError("At least one RANK_WEIGHT must be above 0")
         return self
 
+    # Where error alerts go. Without it there are none.
+    sentry_dsn: SecretStr | None = None
+    environment: str = "local"
+    # Set by Render, our hosting service: the commit that is running.
+    render_git_commit: str | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

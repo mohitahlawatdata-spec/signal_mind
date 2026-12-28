@@ -230,10 +230,11 @@ async def test_arxiv_sources_are_polled_one_at_a_time(
     monkeypatch.setattr(tasks, "open_connectors", open_connectors)
     await add_starter_sources(engine)
     await run_jobs(settings.model_copy(update={"collect_sources": True}), "sources:schedule_polls")
-    while len(polled) < 4 and polled:  # Without waiting, a worker stops at a lock
-        before = len(polled)
-        await run_worker(settings, wait=False)
-        assert len(polled) > before
+    # Without waiting, a worker stops at a lock. One turn can also go to a second poll of the same
+    # source, which finds that it is not due.
+    for _ in range(12):
+        if len(polled) < 4:
+            await run_worker(settings, wait=False)
     assert len(set(polled)) == 4
     assert most == 1
 

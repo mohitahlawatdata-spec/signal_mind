@@ -9,6 +9,7 @@ import argparse
 import asyncio
 import sys
 
+from signalmind.alerts import configure_alerts
 from signalmind.db import create_engine, system_session
 from signalmind.jobs import create_jobs_app, list_dead_jobs, retry_dead_job, run_worker
 from signalmind.logs import configure_logging
@@ -19,6 +20,7 @@ from signalmind.tracing import configure_tracing
 
 async def work(settings: Settings) -> None:
     configure_logging(settings.log_level)
+    configure_alerts(settings)
     configure_tracing("signalmind-worker", settings.otel_exporter_otlp_endpoint)
     engine = create_engine(settings.database_url)
     try:

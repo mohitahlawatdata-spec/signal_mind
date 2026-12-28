@@ -38,12 +38,12 @@ Until these are set, the worker builds and sends nothing. Paste keys only into t
 
 | Setting                 | Where          | Value |
 | ----------------------- | -------------- | ----- |
-| `RESEND_API_KEY`        | API and worker | Secret, from step 3 |
+| `RESEND_API_KEY`        | Worker         | Secret, from step 3 |
 | `RESEND_WEBHOOK_SECRET` | API            | Secret, from step 4 |
-| `EMAIL_FROM`            | API and worker | Like `SignalMind <brief@mail.example.com>` |
+| `EMAIL_FROM`            | Worker         | Like `SignalMind <brief@mail.example.com>` |
 | `REVIEWER_EMAIL`        | API and worker | The reviewer's sign-in address. They must be invited too |
 | `WEB_ORIGIN`            | API and worker | The web app's address |
-| `API_URL`               | API and worker | The API's address |
+| `API_URL`               | Worker         | The API's address |
 
 Then send yourself a brief before you invite anyone. In Gmail, "Show original" should say PASS for SPF,
 DKIM and DMARC, and the unsubscribe button next to the sender's name should work.

@@ -2,6 +2,7 @@
 
 from signalmind.jobs.app import create_jobs_app
 from signalmind.jobs.dead import DeadJob, list_dead_jobs, retry_dead_job
+from signalmind.jobs.heartbeat import is_worker_running
 from signalmind.jobs.retries import GrowingRetry, JobFailure
 from signalmind.jobs.runs import WorkerResources, recorded_run, resources
 from signalmind.jobs.tables import JobRun, JobRunStatus
@@ -15,6 +16,7 @@ __all__ = [
     "JobRunStatus",
     "WorkerResources",
     "create_jobs_app",
+    "is_worker_running",
     "list_dead_jobs",
     "recorded_run",
     "resources",

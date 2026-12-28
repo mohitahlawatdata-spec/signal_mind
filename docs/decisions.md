@@ -61,3 +61,8 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Videos are deleted 30 days after we first stored them, even if they are still listed | Past briefs copy the title, so refreshing the item alone would not be enough. |
 | 2026-12-28 | A YouTube channel that a user adds is switched on without a review | Every channel has the same terms, unlike blogs and repositories. |
 | 2026-12-28 | A paper found through Hugging Face links to arXiv | The same paper from both has one address, so it is recognised as one. |
+| 2026-12-28 | Render and Supabase, both in Singapore | Render has no region in India, and the API should be next to its database. |
+| 2026-12-28 | The API and the worker both migrate before they deploy, one at a time | Either may deploy first, and neither should start on an old database. |
+| 2026-12-28 | Render restarts the API on `/health/live`, and the uptime check watches `/health` | A stopped worker or database should raise an alert, not restart the API. |
+| 2026-12-28 | Sentry for error alerts and the uptime check, without error messages | One free account does both. An error's message can quote private data. |
+| 2026-12-28 | No named prepared statements | A pooler can hand over a connection on which those names are taken. |

@@ -68,6 +68,7 @@ ROUTES = [
 OPEN = {
     # Pages that say nothing about anyone
     ("GET", "/health"),
+    ("GET", "/health/live"),
     ("GET", "/topics"),
     # Links in emails, which carry their own proof, and Resend's signed reports. They are
     # tested in tests/test_email_links.py and tests/test_receipts.py.

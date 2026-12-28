@@ -37,6 +37,7 @@ def create_app(settings: Settings) -> FastAPI:
         issuer=auth_url,
         fetch_keys=published_keys(settings.auth_keys_url or f"{auth_url}/.well-known/jwks.json"),
     )
+    app.state.version = settings.render_git_commit
     app.middleware("http")(log_request)
     app.add_middleware(
         CORSMiddleware,
@@ -68,7 +69,10 @@ async def log_request(
         status = response.status_code
         return response
     finally:
-        logger.info(
+        # The hosting service asks this every few seconds, which would bury the rest.
+        level = logging.DEBUG if request.url.path == health.LIVE_PATH else logging.INFO
+        logger.log(
+            level,
             "request",
             extra={
                 "method": request.method,
