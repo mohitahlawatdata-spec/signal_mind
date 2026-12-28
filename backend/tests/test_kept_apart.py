@@ -42,7 +42,7 @@ async def add_channel(engine: AsyncEngine, url: str = CHANNEL_URL) -> UUID:
         source = Source(kind="youtube", name=url.rpartition("/")[2], url=url)
         session.add(source)
     async with system_session(engine) as session:
-        await allow_channels(session)
+        await allow_channels(session, [source.id])
     return source.id
 
 
@@ -68,7 +68,7 @@ async def test_a_channel_that_a_user_adds_gets_youtubes_rules(engine: AsyncEngin
         assert await session.get(SourcePolicy, strange) is None
         source.enabled = False
     async with system_session(engine) as session:
-        await allow_channels(session)
+        await allow_channels(session, [source_id])
     async with system_session(engine) as session:
         assert not (await session.get_one(Source, source_id)).enabled
 

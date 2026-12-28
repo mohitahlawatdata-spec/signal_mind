@@ -162,3 +162,17 @@ class SavedItem(PrivateRecord):
     url: Mapped[str | None]
     title: Mapped[str | None]
     note: Mapped[str | None]
+
+
+class Visit(PrivateRecord):
+    """A day, in UTC, on which a member opened a brief or an event in the web app. It is one row
+    a day and says nothing of what they opened, because it only answers whether people come back."""
+
+    __tablename__ = "visit"
+    __table_args__ = (
+        same_workspace("member_id", "member"),
+        UniqueConstraint("workspace_id", "member_id", "day"),
+    )
+
+    member_id: Mapped[UUID]
+    day: Mapped[date]

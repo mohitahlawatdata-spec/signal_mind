@@ -6,7 +6,7 @@ says who did what.
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
 from uuid import UUID
 
@@ -15,21 +15,18 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from signalmind.accounts import list_workspace_ids
-from signalmind.briefs import Brief, BriefItem, Feedback
+from signalmind.briefs import Brief, BriefItem, Feedback, Visit
 from signalmind.db import WorkspaceSession, system_session, workspace_session
 from signalmind.delivery import Delivery
 from signalmind.events import Event
 from signalmind.llm import UsageRecord
 from signalmind.quality.claims import SampleResult, latest_result
+from signalmind.quality.gates import GATE_WEEKS, Gate, Share, quality_gates
+from signalmind.quality.report import RESULTS, load_last
 
 WEEKS = 8
 ON_TIME = timedelta(minutes=30)
 _WEEK = timedelta(days=7)
-
-
-class Share(BaseModel):
-    count: int
-    out_of: int
 
 
 class Week(BaseModel):
@@ -38,8 +35,8 @@ class Week(BaseModel):
     is_over: bool
     readers: int  # People who were sent a brief
     relevant: Share  # Of the items they rated relevant or not relevant
-    # Of the people who rated something the week before. Opens are not recorded, so somebody who
-    # only reads does not count.
+    # Of the people who opened or rated something the week before. Reading only the email is not
+    # recorded, so somebody who does just that does not count.
     came_back: Share
     on_time: Share  # Of the briefs that should have gone out
     summary_only: Share  # Of the news items sent
@@ -50,6 +47,7 @@ class Week(BaseModel):
 class Report(BaseModel):
     weeks: list[Week]  # Newest first
     claims: SampleResult | None
+    gates: list[Gate]
 
 
 @dataclass
@@ -84,9 +82,18 @@ async def weekly_report(engine: AsyncEngine, now: datetime, weeks: int = WEEKS) 
     for workspace_id in workspace_ids:
         async with workspace_session(engine, workspace_id) as session:
             await _count_workspace(session, counts, since, now)
+    found = [_week(counts, start, is_over=start + _WEEK <= now) for start in starts]
+    full = [week for week in found if week.is_over][:GATE_WEEKS]
     return Report(
-        weeks=[_week(counts, start, is_over=start + _WEEK <= now) for start in starts],
+        weeks=found,
         claims=claims,
+        gates=quality_gates(
+            relevant=[week.relevant for week in full],
+            came_back=[week.came_back for week in full],
+            on_time=[week.on_time for week in full],
+            claims=claims,
+            labelled=load_last(RESULTS, "real"),
+        ),
     )
 
 
@@ -112,6 +119,11 @@ async def _count_workspace(
         week.active.add(member_id)
         week.rated += rating != "skipped"
         week.relevant += rating == "relevant"
+
+    for member_id, day in await session.execute(
+        select(Visit.member_id, Visit.day).where(Visit.day >= since.date())
+    ):
+        counts[_week_of(datetime.combine(day, time(), UTC))].active.add(member_id)
 
     sent: dict[UUID, _Counts] = {}
     for brief, sent_at in await session.execute(

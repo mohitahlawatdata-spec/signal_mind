@@ -8,6 +8,7 @@ code are sent. The full message is in the service's log at the same time.
 """
 
 import logging
+from datetime import UTC, datetime
 
 import sentry_sdk
 from sentry_sdk.integrations.atexit import AtexitIntegration
@@ -50,4 +51,7 @@ def remove_private_text(event: Event, _hint: Hint) -> Event:
         # Another library's log message can hold data: the job queue's has the job's arguments.
         event.pop("extra", None)
         event.pop("logentry", None)
+    # Sentry emails about a problem when it is new. With the day in its name, one that goes on
+    # or comes back is new again tomorrow, and not more often.
+    event["fingerprint"] = ["{{ default }}", f"{datetime.now(UTC):%Y-%m-%d}"]
     return event

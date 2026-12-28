@@ -2,6 +2,7 @@
 
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 import pytest
@@ -9,12 +10,13 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from signalmind.accounts import Member, ensure_personal_workspace
-from signalmind.briefs import Brief, BriefStatus, Feedback, Rating
+from signalmind.briefs import Brief, BriefStatus, Feedback, Rating, Visit
 from signalmind.db import system_session, workspace_session
 from signalmind.delivery import Delivery
 from signalmind.events import Claim, Event
 from signalmind.llm import UsageRecord
-from signalmind.quality.claims import draw_claims
+from signalmind.quality.claims import SampleResult, draw_claims
+from signalmind.quality.gates import Share, quality_gates
 from signalmind.quality.week import Report, weekly_report
 from signalmind.sample_data import load_sample_data, sample_id
 from signalmind.sources import SourcePolicy
@@ -196,6 +198,56 @@ async def test_the_weekly_report_counts_live_use(use: Use, engine: AsyncEngine) 
     assert now.readers == 0 and now.cost_per_reader_usd is None
 
 
+async def test_opening_a_brief_counts_as_coming_back(use: Use) -> None:
+    one, two = await use.reader(1), await use.reader(2)
+    for workspace_id, days in ((one, (-4, 1)), (two, (-7,))):
+        async with workspace_session(use.engine, workspace_id) as session:
+            member_id = (await session.scalars(select(Member.id))).one()
+            session.add_all(
+                Visit(member_id=member_id, day=(THIS_WEEK + timedelta(days=day)).date())
+                for day in days
+            )
+    came_back = (await use.report()).weeks[0].came_back
+    assert (came_back.count, came_back.out_of) == (1, 2)
+
+
+def shares(*pairs: tuple[int, int]) -> list[Share]:
+    return [Share(count=count, out_of=out_of) for count, out_of in pairs]
+
+
+def states(**given: Any) -> dict[str, str]:
+    given = {"relevant": [], "came_back": [], "on_time": [], "claims": None} | given
+    gates = quality_gates(labelled=None, **given)
+    return {gate.key: gate.state for gate in gates}
+
+
+def test_a_gate_without_enough_results_is_not_measured() -> None:
+    assert set(states().values()) == {"not_measured"}
+    few = states(
+        relevant=shares((50, 50), (49, 49)),
+        came_back=shares((5, 5)),  # One full week is not two
+        on_time=shares((9, 9), (0, 0)),
+        claims=SampleResult(name="Live", size=100, checked=99, supported=99),
+    )
+    assert set(few.values()) == {"not_measured"}
+
+
+def test_a_gate_must_hold_in_both_weeks() -> None:
+    result = states(
+        relevant=shares((40, 50), (40, 50)),
+        came_back=shares((9, 10), (4, 10)),
+        on_time=shares((95, 100), (19, 20)),
+        claims=SampleResult(name="Live", size=100, checked=100, supported=94),
+    )
+    assert result == {
+        "relevance": "met",
+        "duplicates": "not_measured",
+        "claims": "missed",
+        "retention": "missed",
+        "on_time": "met",
+    }
+
+
 async def test_the_weekly_report_names_nobody(use: Use) -> None:
     text = (await use.report()).model_dump_json()
     assert "@" not in text and "Asha" not in text
@@ -205,3 +257,5 @@ async def test_the_report_of_an_unused_product_is_empty(engine: AsyncEngine) -> 
     report = await weekly_report(engine, NOW, weeks=2)
     assert [week.relevant.out_of for week in report.weeks] == [0, 0]
     assert report.claims is None
+    # No real run of the labelled set has been made either.
+    assert {gate.state for gate in report.gates} == {"not_measured"}

@@ -87,6 +87,12 @@ async def open_event(event_id: UUID, user: SignedIn, session: OwnWorkspace) -> N
         raise HTTPException(404, NOT_SHOWN)
 
 
+@router.put("/visits/today", status_code=204)
+async def visit(user: SignedIn, session: OwnWorkspace) -> None:
+    """The web app calls this when someone opens a brief or an event."""
+    await feedback.record_visit(session, user.member_id)
+
+
 class RatingIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

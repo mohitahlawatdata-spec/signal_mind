@@ -5,8 +5,10 @@ them, they are never merged with other sources or ranked, and they are deleted w
 """
 
 import re
+from collections.abc import Collection
 from datetime import UTC, date, datetime, timedelta
 from urllib.parse import unquote, urlencode, urlsplit
+from uuid import UUID
 
 from pydantic import BaseModel, Field, SecretStr, ValidationError
 from sqlalchemy import select
@@ -177,8 +179,8 @@ def _read_upload(upload: Upload) -> FoundItem:
     )
 
 
-async def allow_channels(session: SystemSession) -> None:
-    """Switch on the channels that users added.
+async def allow_channels(session: SystemSession, followed: Collection[UUID]) -> None:
+    """Switch on the channels that users added and still follow.
 
     A blog's terms must be read one by one. Every channel comes under the same terms, those of
     YouTube's API, so a new one needs no review. One that somebody switched off stays off.
@@ -187,6 +189,7 @@ async def allow_channels(session: SystemSession) -> None:
         select(Source)
         .outerjoin(SourcePolicy, SourcePolicy.source_id == Source.id)
         .where(Source.kind == "youtube", SourcePolicy.source_id.is_(None))
+        .where(Source.id.in_(followed))
         .with_for_update(of=Source, skip_locked=True)
     )
     for source in waiting:

@@ -37,11 +37,13 @@ async def recover_stalled_jobs(context: procrastinate.JobContext, timestamp: int
                     finished_at=datetime.now(UTC),
                 )
             )
-        if job.attempts < MOST_ATTEMPTS:
-            await manager.retry_job(job)
-        else:
+        gave_up = job.attempts >= MOST_ATTEMPTS
+        if gave_up:
             await manager.finish_job(job, Status.FAILED, delete_job=False)
-        logger.warning(
-            "stalled job recovered",
+        else:
+            await manager.retry_job(job)
+        logger.log(
+            logging.ERROR if gave_up else logging.WARNING,
+            "job given up because its worker kept dying" if gave_up else "stalled job recovered",
             extra={"job_id": job.id, "task": job.task_name, "attempts": job.attempts},
         )

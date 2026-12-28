@@ -23,6 +23,7 @@ from signalmind.briefs.tables import (
     RecommendationChange,
     RecommendationStatus,
     SavedItem,
+    Visit,
 )
 
 __all__ = [
@@ -36,6 +37,7 @@ __all__ = [
     "RecommendationChange",
     "RecommendationStatus",
     "SavedItem",
+    "Visit",
     "clear_rating",
     "compose_brief",
     "links_router",

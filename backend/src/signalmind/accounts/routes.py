@@ -22,7 +22,7 @@ from signalmind.accounts.tables import (
     SourceSubscription,
     TopicPreference,
 )
-from signalmind.db import WorkspaceSession, system_session
+from signalmind.db import WorkspaceSession, system_session, workspace_session
 from signalmind.events import TOPIC_KEYS, TOPICS
 from signalmind.sources import (
     BadAddress,
@@ -261,16 +261,17 @@ async def _follow(session: WorkspaceSession, user: CurrentUser, source_id: UUID)
 
 
 @router.post("/account/sources", status_code=204)
-async def add_source(
-    new: NewSource, engine: Database, user: SignedIn, session: OwnWorkspace
-) -> None:
+async def add_source(new: NewSource, engine: Database, user: SignedIn) -> None:
     """Follow a feed, repository or channel by its address."""
+    # One session after the other, because requests that each hold one connection while they wait
+    # for a second can all wait together. A source that is then not followed goes in a day.
     try:
         async with system_session(engine) as system:
             source = await add_user_source(system, new.kind, new.address)
     except BadAddress as error:
         raise HTTPException(422, str(error)) from None
-    await _follow(session, user, source.id)
+    async with workspace_session(engine, user.workspace_id) as session:
+        await _follow(session, user, source.id)
 
 
 @router.put("/account/sources/{source_id}", status_code=204)

@@ -77,7 +77,8 @@ async def test_a_job_that_keeps_failing_ends_on_the_dead_job_list(
         await run_ready_jobs(app, settings, engine)
 
     async with system_session(engine) as session:
-        runs = (await session.scalars(select(JobRun))).all()
+        # The worker may also have run an hourly job.
+        runs = await session.scalars(select(JobRun).where(JobRun.task == "example:fail"))
         assert [(run.status, run.failure_reason) for run in runs] == [("failed", reason)] * 2
         [dead] = await list_dead_jobs(app, session)
     assert (dead.id, dead.task, dead.reason) == (job_id, "example:fail", reason)

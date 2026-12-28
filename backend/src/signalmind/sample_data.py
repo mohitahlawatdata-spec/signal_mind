@@ -41,6 +41,7 @@ from signalmind.briefs import (
     Recommendation,
     RecommendationChange,
     SavedItem,
+    Visit,
 )
 from signalmind.db import (
     SystemSession,
@@ -600,6 +601,7 @@ async def _add_person(session: WorkspaceSession, person: Person, now: datetime) 
                 rating="relevant",
                 channel="web",
             ),
+            Visit(member_id=member_id, day=now.date()),
             SavedItem(member_id=member_id, event_id=first_event_id, note="Look at this on Monday"),
             SavedItem(
                 member_id=member_id,

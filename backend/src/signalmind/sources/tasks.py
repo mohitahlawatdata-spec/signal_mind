@@ -18,6 +18,7 @@ from signalmind.sources.connectors import Connector
 from signalmind.sources.expiry import delete_expired_content
 from signalmind.sources.feeds import FeedConnector
 from signalmind.sources.fetch import Fetcher
+from signalmind.sources.following import delete_unfollowed_sources, followed_source_ids
 from signalmind.sources.github import GitHubReleasesConnector
 from signalmind.sources.hugging_face import HuggingFaceConnector
 from signalmind.sources.policy import list_fetchable_sources
@@ -58,13 +59,16 @@ async def schedule_polls(context: procrastinate.JobContext, timestamp: int) -> N
     async with open_connectors(settings) as connectors:
         kinds = connectors.keys()
     async with system_session(resources(context).engine) as session:
+        followed = await followed_source_ids(session)
         if "youtube" in kinds:
-            await allow_channels(session)
+            await allow_channels(session, followed)
         sources = [source for source, _ in await list_fetchable_sources(session)]
     now = datetime.now(UTC)
     for source in sources:
         if source.kind not in kinds or not is_due(source, now):
             continue
+        if source.kind == "youtube" and source.id not in followed:
+            continue  # Each poll of a channel uses up a part of the day's quota.
         # `lock` lets one poll of a source run at a time, `queueing_lock` lets one wait. With
         # "mutex", a poll that waits for its next try does not hold up others with its lock.
         own = f"source:{source.id}"
@@ -112,3 +116,12 @@ async def delete_expired(context: procrastinate.JobContext, timestamp: int) -> N
         deleted = await delete_expired_content(resources(context).engine)
     if deleted:
         logger.info("expired content deleted", extra={"rows": deleted})
+
+
+@blueprint.periodic(cron="17 * * * *")
+@blueprint.task(name="delete_unfollowed", pass_context=True, queueing_lock="delete_unfollowed")
+async def delete_unfollowed(context: procrastinate.JobContext, timestamp: int) -> None:
+    async with recorded_run(context), system_session(resources(context).engine) as session:
+        deleted = await delete_unfollowed_sources(session)
+    if deleted:
+        logger.info("sources that nobody follows deleted", extra={"rows": deleted})

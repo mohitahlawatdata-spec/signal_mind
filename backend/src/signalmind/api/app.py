@@ -13,10 +13,12 @@ from signalmind.accounts import (
     published_keys,
 )
 from signalmind.api import health
+from signalmind.api.limits import BodyLimit
 from signalmind.briefs import links_router
 from signalmind.briefs import router as briefs_router
 from signalmind.db import create_engine
 from signalmind.delivery import email_router, review_router
+from signalmind.privacy import privacy_router
 from signalmind.quality import quality_router
 from signalmind.settings import Settings
 
@@ -38,6 +40,7 @@ def create_app(settings: Settings) -> FastAPI:
         fetch_keys=published_keys(settings.auth_keys_url or f"{auth_url}/.well-known/jwks.json"),
     )
     app.state.version = settings.render_git_commit
+    app.add_middleware(BodyLimit)
     app.middleware("http")(log_request)
     app.add_middleware(
         CORSMiddleware,
@@ -49,6 +52,7 @@ def create_app(settings: Settings) -> FastAPI:
     # Each module that serves HTTP exports a router; include it here.
     app.include_router(health.router)
     app.include_router(account_router)
+    app.include_router(privacy_router)
     app.include_router(projects_router)
     app.include_router(review_router)
     app.include_router(email_router)

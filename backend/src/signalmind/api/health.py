@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Request, Response
@@ -7,18 +8,22 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from signalmind.db import system_session
-from signalmind.jobs import is_worker_running
+from signalmind.jobs import is_worker_running, queue_delay
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
 LIVE_PATH = "/health/live"
+# Jobs normally start within seconds, and a brief should arrive within 30 minutes.
+LATE_AFTER = timedelta(minutes=15)
 
 
 class Health(BaseModel):
     status: Literal["ok", "error"]
     database: Literal["ok", "unreachable"]
     worker: Literal["ok", "stopped", "unknown"]
+    # "late" if a job that could run has waited too long. A stopped worker makes it late too.
+    queue: Literal["ok", "late", "unknown"]
     # The commit that is running, or null outside the hosting service.
     version: str | None
 
@@ -31,16 +36,33 @@ async def health(request: Request, response: Response) -> Health:
     try:
         async with system_session(engine) as session:
             worker_running = await is_worker_running(session)
+            delay = await queue_delay(session)
     except SQLAlchemyError as error:
         logger.error("database unreachable", extra={"error": type(error).__name__})
         response.status_code = 503
-        return Health(status="error", database="unreachable", worker="unknown", version=version)
+        return Health(
+            status="error",
+            database="unreachable",
+            worker="unknown",
+            queue="unknown",
+            version=version,
+        )
+    late = delay > LATE_AFTER
+    # Warnings, because the uptime check raises the alert.
     if not worker_running:
-        # A warning, because the uptime check raises the alert.
         logger.warning("no worker is running")
+    if late:
+        logger.warning("the queue is late", extra={"delay_minutes": delay // timedelta(minutes=1)})
+    healthy = worker_running and not late
+    if not healthy:
         response.status_code = 503
-        return Health(status="error", database="ok", worker="stopped", version=version)
-    return Health(status="ok", database="ok", worker="ok", version=version)
+    return Health(
+        status="ok" if healthy else "error",
+        database="ok",
+        worker="ok" if worker_running else "stopped",
+        queue="late" if late else "ok",
+        version=version,
+    )
 
 
 @router.get(LIVE_PATH)

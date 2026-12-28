@@ -240,7 +240,7 @@ def small(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> LabelledSet:
 
 
 async def test_a_rehearsal_cannot_be_mistaken_for_a_score(
-    small: LabelledSet, settings: Settings
+    small: LabelledSet, settings: Settings, tmp_path: Path
 ) -> None:
     text = await command.measure(settings)
     assert text.startswith("REHEARSAL: NO MODEL WAS ASKED. THIS IS NOT A QUALITY REPORT.")
@@ -255,7 +255,7 @@ async def test_a_rehearsal_cannot_be_mistaken_for_a_score(
         assert line.removeprefix(name).strip() == "not measured"
     assert "target" not in text
     # Not in the saved file either
-    [saved] = command.RESULTS.iterdir()
+    [saved] = (tmp_path / "results").iterdir()
     scores = json.loads(saved.read_text())["scores"]
     assert {one["key"] for one in scores} == {"copies_found", "most_merged"}
 
@@ -296,14 +296,14 @@ async def test_changing_a_prompt_shows_the_difference_and_pays_only_for_that(
 
 
 async def test_a_real_run_stops_before_it_passes_its_budget(
-    small: LabelledSet, settings: Settings, monkeypatch: pytest.MonkeyPatch
+    small: LabelledSet, settings: Settings, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     provider = Provider(small)
     monkeypatch.setattr(command, "AnthropicModel", provider)
     settings = settings.model_copy(update={"anthropic_api_key": SecretStr("sk-test")})
     with pytest.raises(BudgetSpent):
         await command.measure(settings, Decimal("0.03"))
-    assert not command.RESULTS.exists()
+    assert not (tmp_path / "results").exists()
     asked = len(provider.model.requests)
     assert asked
     await command.measure(settings, Decimal(5))
