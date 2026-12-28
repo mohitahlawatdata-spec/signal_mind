@@ -17,3 +17,8 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Preferences, briefs and ratings belong to a member of a workspace, not to the workspace | Team accounts later need no data move. |
 | 2026-12-28 | Usage and job records outlive a deleted workspace, without its ID | Spending totals stay right. These records must therefore hold no private text. |
 | 2026-12-28 | A source that a user adds is hidden from others until it has a policy | A feed address can itself be private. |
+| 2026-12-28 | Render and Supabase, both in Singapore | Render has no region in India, and the API should be next to its database. |
+| 2026-12-28 | The API and the worker both migrate before they deploy, one at a time | Either may deploy first, and neither should start on an old database. |
+| 2026-12-28 | Render restarts the API on `/health/live`, and the uptime check watches `/health` | A stopped worker or database should raise an alert, not restart the API. |
+| 2026-12-28 | Sentry for error alerts and the uptime check, without error messages | One free account does both. An error's message can quote private data. |
+| 2026-12-28 | No named prepared statements | A pooler can hand over a connection on which those names are taken. |

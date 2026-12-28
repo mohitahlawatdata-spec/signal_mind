@@ -4,6 +4,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 export type Health = {
   status: "ok" | "error";
   database: "ok" | "unreachable";
+  worker: "ok" | "stopped" | "unknown";
+  version: string | null;
 };
 
 /** Throws when the API cannot be reached or does not answer with JSON. */

@@ -1,27 +1,81 @@
+import asyncio
 import json
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import PostgresDsn
 
 from signalmind.api import create_app
+from signalmind.jobs import create_jobs_app
 from signalmind.logs import configure_logging
 from signalmind.settings import Settings
 
 
-def test_health_is_ok_when_the_database_answers(settings: Settings) -> None:
+def report_worker(settings: Settings, seconds_ago: int) -> None:
+    """What the queue records for a worker that last reported this long ago."""
+    with psycopg.connect(str(settings.database_url)) as connection:
+        connection.execute(
+            "INSERT INTO jobs.procrastinate_workers (last_heartbeat)"
+            " VALUES (now() - make_interval(secs => %s))",
+            [seconds_ago],
+        )
+
+
+def test_health_is_ok_when_the_database_and_worker_answer(settings: Settings) -> None:
+    report_worker(settings, seconds_ago=10)
+    settings.render_git_commit = "abc123"
     with TestClient(create_app(settings)) as client:
         response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "database": "ok"}
+    assert response.json() == {
+        "status": "ok",
+        "database": "ok",
+        "worker": "ok",
+        "version": "abc123",
+    }
+
+
+@pytest.mark.parametrize("seconds_ago", [None, 90], ids=["stopped", "silent"])
+def test_health_is_503_without_a_running_worker(
+    settings: Settings, seconds_ago: int | None
+) -> None:
+    if seconds_ago is not None:
+        report_worker(settings, seconds_ago)
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/health")
+        live = client.get("/health/live")
+    assert response.status_code == 503
+    assert response.json()["database"] == "ok"
+    assert response.json()["worker"] == "stopped"
+    assert live.status_code == 200
+
+
+async def test_health_follows_a_real_worker(settings: Settings) -> None:
+    app = create_jobs_app(settings.database_url)
+    with TestClient(create_app(settings)) as client:
+        async with app.open_async():
+            worker = asyncio.create_task(app.run_worker_async(install_signal_handlers=False))
+            for _ in range(200):
+                if client.get("/health").status_code == 200:
+                    break
+                await asyncio.sleep(0.05)
+            assert client.get("/health").json()["worker"] == "ok"
+            worker.cancel()
+            await asyncio.wait([worker])
+        assert client.get("/health").json()["worker"] == "stopped"
 
 
 def test_health_is_503_when_the_database_is_down() -> None:
     settings = Settings(database_url=PostgresDsn("postgresql://nobody@127.0.0.1:1/none"))
     with TestClient(create_app(settings)) as client:
         response = client.get("/health")
+        live = client.get("/health/live")
     assert response.status_code == 503
-    assert response.json() == {"status": "error", "database": "unreachable"}
+    assert response.json()["database"] == "unreachable"
+    assert response.json()["worker"] == "unknown"
+    # Restarting the API would not bring the database back.
+    assert live.status_code == 200
 
 
 def test_only_the_web_app_may_call_from_a_browser(settings: Settings) -> None:
@@ -41,7 +95,7 @@ def test_request_log_leaves_out_the_query_string(
     output = capsys.readouterr().out
     entries = [json.loads(line) for line in output.splitlines()]
     request = next(entry for entry in entries if entry["message"] == "request")
-    assert (request["method"], request["path"], request["status"]) == ("GET", "/health", 200)
+    assert (request["method"], request["path"], request["status"]) == ("GET", "/health", 503)
     assert not any(
         "private" in str(entry) for entry in entries if entry["logger"].startswith("signalmind")
     )

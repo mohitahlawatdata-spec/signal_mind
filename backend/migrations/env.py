@@ -12,7 +12,15 @@ if context.is_offline_mode():
 database_url = context.config.attributes.get("database_url") or get_settings().database_url
 engine = create_engine(sqlalchemy_url(database_url))
 
+# Any fixed number: it names the lock.
+MIGRATION_LOCK = 7_446_625
+
 with engine.begin() as connection:
+    # Behind a pooler this may be a used connection, left in one of the app's roles.
+    connection.execute(text("RESET ROLE"))
+    # The API and the worker deploy at the same time and both migrate. The second one waits
+    # here until the first has finished, and then finds nothing to do.
+    connection.execute(text("SELECT pg_advisory_xact_lock(:lock)"), {"lock": MIGRATION_LOCK})
     # Alembic's own version table lives in this schema, so it must exist first.
     connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {APP_SCHEMA}"))
     # The local login is also named `signalmind`, so PostgreSQL would treat our schema as the

@@ -21,21 +21,17 @@ trap finish EXIT
 
 docker compose up --build --detach --wait --wait-timeout 180
 
-echo "API:"
+echo "API, database and worker:"
 curl --fail --silent --show-error --noproxy localhost "http://localhost:$API_PORT/health"
 echo
 
 echo "Web:"
 curl --fail --silent --show-error --noproxy localhost "http://localhost:$WEB_PORT/" | grep -o "<title>[^<]*</title>"
 
-echo "Worker:"
-for _ in $(seq 1 20); do
-  workers=$(docker compose exec -T db psql -U signalmind -tAc \
-    "SELECT count(*) FROM jobs.procrastinate_workers WHERE last_heartbeat > now() - interval '30 seconds'")
-  [ "$workers" -ge 1 ] && break
-  sleep 1
-done
-[ "$workers" -ge 1 ] || { echo "no worker has reported to the database" >&2; exit 1; }
-echo "$workers reporting"
+echo "Worker stopped:"
+docker compose stop worker >/dev/null 2>&1
+status=$(curl --silent --noproxy localhost --write-out '\n%{http_code}' "http://localhost:$API_PORT/health")
+echo "$status"
+[ "${status##*$'\n'}" = 503 ] || { echo "the health report did not notice" >&2; exit 1; }
 
 echo "Smoke test passed."
