@@ -17,3 +17,8 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Preferences, briefs and ratings belong to a member of a workspace, not to the workspace | Team accounts later need no data move. |
 | 2026-12-28 | Usage and job records outlive a deleted workspace, without its ID | Spending totals stay right. These records must therefore hold no private text. |
 | 2026-12-28 | A source that a user adds is hidden from others until it has a policy | A feed address can itself be private. |
+| 2026-12-28 | A model call's highest possible cost is recorded before it is sent, then replaced by the real cost | Calls at the same time cannot pass a cap together, and a crash leaves spending counted too high, not too low. |
+| 2026-12-28 | The gateway repeats failed model calls itself, not the SDK | The SDK's own retries would hide calls, and their cost, from the caps. |
+| 2026-12-28 | Spending caps of $10 a day, $75 a month and $2 a month for each workspace, as settings | The plan recommends $75. The other two are our guesses, to stop a runaway day and one heavy user. |
+| 2026-12-28 | Only the ranking task may be given private data, and never on a model that keeps its inputs | Claude Opus 5.6 requires 30 days of retention. The gateway enforces this, so a changed setting cannot undo it. |
+| 2026-12-28 | No automatic switch to another model when one refuses | The refusal has a name, so the caller decides. Batches cannot switch anyway. |
