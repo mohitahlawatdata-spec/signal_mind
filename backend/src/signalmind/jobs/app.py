@@ -12,7 +12,7 @@ JOBS_SCHEMA = "jobs"
 # The modules that have jobs. Each has a `tasks.py` with a `procrastinate.Blueprint` named
 # `blueprint`, and its jobs are named `<module>:<task>`. They are imported only when the app is
 # made, because they import this package themselves.
-MODULES_WITH_JOBS = ("jobs", "sources", "events")
+MODULES_WITH_JOBS = ("jobs", "sources", "events", "delivery")
 
 
 async def _use_jobs_schema(connection: psycopg.AsyncConnection) -> None:

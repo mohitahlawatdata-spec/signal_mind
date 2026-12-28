@@ -11,7 +11,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from signalmind.db import PrivateRecord, one_of, same_workspace
 
-BriefStatus = Literal["draft", "in_review", "ready", "expired"]
+BriefStatus = Literal["draft", "in_review", "ready", "expired", "skipped"]
 RecommendationStatus = Literal["new", "seen", "ignored", "investigating", "accepted"]
 Rating = Literal["relevant", "not_relevant", "skipped"]
 FeedbackChannel = Literal["web", "email"]
@@ -31,8 +31,14 @@ class Brief(PrivateRecord):
     member_id: Mapped[UUID]
     brief_date: Mapped[date]  # In the member's time zone
     send_at: Mapped[datetime]
-    # A held brief is "in_review" until approved, and "expired" if that comes too late.
+    # "draft" while it is being built. A held brief is "in_review" until approved, and "expired"
+    # if that comes too late. "skipped" means that it is not sent on purpose: nothing qualified,
+    # the reviewer said no, or the reader's emails are off.
     status: Mapped[BriefStatus] = mapped_column(Text, server_default=text("'draft'"))
+    # When the reviewer approved it. In review mode nothing is sent without this.
+    approved_at: Mapped[datetime | None]
+    # The status that the reviewer was last emailed about
+    reviewer_told: Mapped[str | None]
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
 

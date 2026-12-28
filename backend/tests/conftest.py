@@ -7,6 +7,7 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
@@ -15,8 +16,12 @@ from psycopg import sql
 from pydantic import PostgresDsn
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from signalmind.api import create_app
 from signalmind.db import create_engine
 from signalmind.settings import Settings
+
+from .delivering import Post, open_post
+from .signed_in import Site
 
 # A server where the tests may create and drop their own databases. The default is
 # the one from `docker compose up -d --wait db`.
@@ -73,3 +78,29 @@ def spans(monkeypatch: pytest.MonkeyPatch) -> Iterator[InMemorySpanExporter]:
     monkeypatch.setattr(trace, "get_tracer_provider", lambda: provider)
     yield exporter
     provider.shutdown()
+
+
+@pytest.fixture
+def site(settings: Settings) -> Iterator[Site]:
+    """The API with a stand-in sign-in service."""
+    app = create_app(settings)
+    with TestClient(app) as client:
+        yield Site(app, client, settings)
+
+
+@pytest.fixture
+async def post(
+    engine: AsyncEngine, database: PostgresDsn, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[Post]:
+    """The delivery jobs with a stand-in Resend. Review is on, as in the pilot."""
+    async with open_post(engine, database, monkeypatch) as post:
+        yield post
+
+
+@pytest.fixture
+async def unreviewed(
+    engine: AsyncEngine, database: PostgresDsn, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[Post]:
+    """The same without review, so that briefs go out by themselves."""
+    async with open_post(engine, database, monkeypatch, review_briefs=False) as post:
+        yield post

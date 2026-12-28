@@ -19,7 +19,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError, ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from signalmind.accounts import Member, ProjectComponent, SourceSubscription, Workspace
+from signalmind.accounts import Member, ProjectComponent, SourceSubscription, Workspace, invite
 from signalmind.db import (
     SYSTEM_ROLE,
     WORKSPACE_ROLE,
@@ -40,7 +40,9 @@ PRIVATE = {
     for table in METADATA.sorted_tables
     if table.name == "workspace" or "workspace_id" in table.columns
 }
-SHARED = {table.name for table in METADATA.sorted_tables} - set(PRIVATE)
+# No workspace may read these at all.
+HIDDEN = {"invite"}
+SHARED = {table.name for table in METADATA.sorted_tables} - set(PRIVATE) - HIDDEN
 
 
 @dataclass
@@ -254,6 +256,20 @@ async def test_a_workspace_can_read_shared_content_but_not_write_it(loaded: Load
         with pytest.raises(ProgrammingError, match="permission denied"):
             async with workspace_session(loaded.engine, loaded.a) as session:
                 await session.execute(text(f"DELETE FROM signalmind.{table}"))
+
+
+async def test_a_workspace_cannot_see_or_change_the_invite_list(loaded: Loaded) -> None:
+    async with system_session(loaded.engine) as system:
+        await invite(system, "someone@example.com")
+    for statement in (
+        "SELECT email FROM signalmind.invite",
+        "INSERT INTO signalmind.invite (email) VALUES ('friend@example.com')",
+        "DELETE FROM signalmind.invite",
+        "SELECT signalmind.refuse_uninvited('{}')",
+    ):
+        with pytest.raises(ProgrammingError, match="permission denied"):
+            async with workspace_session(loaded.engine, loaded.a) as session:
+                await session.execute(text(statement))
 
 
 async def test_a_workspace_cannot_look_up_other_workspaces(loaded: Loaded) -> None:
