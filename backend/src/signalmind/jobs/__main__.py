@@ -14,10 +14,12 @@ from signalmind.jobs import create_jobs_app, list_dead_jobs, retry_dead_job, run
 from signalmind.logs import configure_logging
 from signalmind.settings import Settings, get_settings
 from signalmind.sources import add_starter_sources
+from signalmind.tracing import configure_tracing
 
 
 async def work(settings: Settings) -> None:
     configure_logging(settings.log_level)
+    configure_tracing("signalmind-worker", settings.otel_exporter_otlp_endpoint)
     engine = create_engine(settings.database_url)
     try:
         await add_starter_sources(engine)

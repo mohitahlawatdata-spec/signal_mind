@@ -43,6 +43,22 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   `signalmind/tables.py`. `alembic revision --autogenerate` drafts a migration, without security.
 - Anything that touches private data has a test that another workspace cannot read, change or delete it.
 
+## Model calls
+
+- Call a model only through `signalmind.llm`. Its `__init__.py` says how.
+- A task is a name in `llm/catalog.py` and a prompt file in `llm/prompts/` (see its README).
+- Source text goes in `data` and a user's own details in `private`, never in a prompt file.
+- An output format extends `Answer`. Allow `None` where the source may not say.
+- A job that calls a model uses `retry=PauseAtCap(otherwise=...)`, so that it waits at a spending cap.
+- Never put text in a span, a batch key or a `usage_record`.
+
+## Events
+
+- Items reach a model or an event only through `events/materials.py`, which obeys source policies.
+- Text that a model wrote is never stored as fact on its own word. A claim passes the checks in
+  `events/writing.py`, and the database refuses a quote that is not in the version it cites.
+- When it is not clear that two items report the same event, they stay apart.
+
 ## Tests
 
 - Tests use a real PostgreSQL through the `database` or `settings` fixture. If it is not running,

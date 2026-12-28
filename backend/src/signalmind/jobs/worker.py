@@ -5,8 +5,8 @@ from signalmind.jobs.app import create_jobs_app
 from signalmind.jobs.runs import WorkerResources
 from signalmind.settings import Settings
 
-# Jobs that run at once, so that one slow job does not hold up the rest. Each uses at most
-# one database connection at a time, on top of the queue's own.
+# Jobs that run at once, so that one slow job does not hold up the rest. Each uses one
+# database connection at a time, on top of the queue's own. `events:make_events` uses up to six.
 CONCURRENCY = 5
 
 # After this long without a sign of life a worker counts as dead, and its jobs are put back.

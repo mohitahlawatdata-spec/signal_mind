@@ -8,6 +8,7 @@ database would see them; it therefore refuses a database that is not on this mac
 
 import asyncio
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
@@ -35,7 +36,15 @@ from signalmind.db import (
     workspace_session,
 )
 from signalmind.delivery import Delivery
-from signalmind.events import Claim, ClaimEvidence, Event, EventItem
+from signalmind.events import (
+    Claim,
+    ClaimEvidence,
+    Event,
+    EventItem,
+    ItemComparison,
+    ItemReview,
+    Story,
+)
 from signalmind.jobs import JobRun
 from signalmind.llm import UsageRecord
 from signalmind.settings import get_settings
@@ -286,19 +295,22 @@ async def _add_events(session: SystemSession, now: datetime) -> None:
                 topics=["inference"],
                 happened_at=now - timedelta(hours=23),
                 summary_only=True,
+                evidence_limits="Only a summary was available, not the full text.",
             ),
         ]
     )
     await session.flush()
+    covered = [
+        ("lark-4", "lark-post"),
+        ("lark-4", "lark-review"),
+        ("relay-fix", "relay-notes"),
+        ("cache-paper", "cache-abstract"),
+    ]
     session.add_all(
         EventItem(event_id=sample_id(f"event {event}"), item_id=sample_id(f"item {item}"))
-        for event, item in [
-            ("lark-4", "lark-post"),
-            ("lark-4", "lark-review"),
-            ("relay-fix", "relay-notes"),
-            ("cache-paper", "cache-abstract"),
-        ]
+        for event, item in covered
     )
+    await _add_stories(session, covered)
 
     # Event, statement, basis, uncertainty, then each quote with its item and stance
     claims = [
@@ -359,6 +371,39 @@ async def _add_events(session: SystemSession, now: datetime) -> None:
             )
             for item, quote, stance in quotes
         )
+
+
+async def _add_stories(session: SystemSession, covered: Sequence[tuple[str, str]]) -> None:
+    """How the sample items became the sample events."""
+    session.add_all(
+        Story(
+            id=sample_id(f"event {event}"),
+            read_fingerprints=sorted(f"sample-{item}" for other, item in covered if other == event),
+            outcome="written",
+            tries=1,
+        )
+        for event in dict.fromkeys(event for event, _ in covered)
+    )
+    await session.flush()
+    session.add_all(
+        ItemReview(
+            item_id=sample_id(f"item {item}"),
+            item_version_id=sample_id(f"version {item}"),
+            outcome="kept",
+            reason="It reports a change to software that people build with.",
+            story_id=sample_id(f"event {event}"),
+        )
+        for event, item in covered
+    )
+    first, second = sorted((sample_id("item lark-post"), sample_id("item lark-review")))
+    session.add(
+        ItemComparison(
+            item_id=first,
+            other_item_id=second,
+            verdict="same",
+            reason="Both report the release of Lark 4.",
+        )
+    )
 
 
 async def _add_operations(session: SystemSession, run_id: UUID, workspace_id: UUID) -> None:

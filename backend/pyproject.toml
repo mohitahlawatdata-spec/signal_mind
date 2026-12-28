@@ -5,9 +5,12 @@ description = "SignalMind API and worker"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20,<2",
+    "anthropic>=1.17,<2",
     "fastapi>=0.169,<1",
     "feedparser>=6.0.14,<7",
     "httpx2>=2.18,<3",
+    "opentelemetry-exporter-otlp-proto-http>=1.46,<2",
+    "opentelemetry-sdk>=1.46,<2",
     # Pinned exactly: the queue's tables come from a migration written for this
     # version. To upgrade, add a migration with Procrastinate's own SQL first.
     "procrastinate==3.12.0",
