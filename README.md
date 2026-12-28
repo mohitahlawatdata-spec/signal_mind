@@ -1,0 +1,59 @@
+# SignalMind
+
+A short daily brief of what changed in AI, with sources, matched to the project you are working on.
+
+## Start it
+
+You need [Docker](https://docs.docker.com/get-docker/). Then, from a fresh clone:
+
+```sh
+docker compose up
+```
+
+| What          | Where                                                    |
+| ------------- | -------------------------------------------------------- |
+| Web app       | <http://localhost:3000>                                  |
+| API           | <http://localhost:8000/docs>                             |
+| Health report | <http://localhost:8000/health>                           |
+| PostgreSQL    | `postgresql://signalmind:signalmind@localhost:5432/signalmind` |
+
+The worker runs too, but has no jobs yet. The first start takes a few minutes while images build.
+
+- After pulling new code, use `docker compose up --build`.
+- To reload as you edit, use `docker compose up --watch`.
+- To change a port or another default, copy `.env.example` to `.env`.
+- To start again with an empty database, run `docker compose down --volumes`. This deletes your local data.
+
+## Work on it
+
+You also need [uv](https://docs.astral.sh/uv/), Node.js 22.12 or later, and `make`.
+
+```sh
+make setup                       # install dependencies
+docker compose up -d --wait db   # the tests use a real PostgreSQL
+make check                       # everything that must pass before a merge
+make format                      # fix formatting
+make smoke                       # start the whole stack, test it, remove it
+```
+
+Tests create and drop their own databases, so they leave your local data alone. If PostgreSQL is not at
+the address above, set `TEST_DATABASE_URL`.
+
+To add a migration:
+
+```sh
+cd backend
+uv run --env-file ../.env alembic revision -m "add sources"
+uv run --env-file ../.env alembic upgrade head
+```
+
+## Find your way around
+
+| Path                      | What is there                                                       |
+| ------------------------- | ------------------------------------------------------------------- |
+| `backend/src/signalmind/` | One Python package with a folder per module, plus `api` for HTTP    |
+| `backend/migrations/`     | Database migrations                                                 |
+| `web/`                    | The Next.js app, exported as plain files                            |
+| `docs/`                   | [Decisions](docs/decisions.md) and the [source rights table](docs/source-rights.md) |
+
+[CLAUDE.md](CLAUDE.md) has the rules that every change follows.

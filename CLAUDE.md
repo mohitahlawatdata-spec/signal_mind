@@ -1,0 +1,44 @@
+# SignalMind rules
+
+Commands and layout are in `README.md`. Reasons for the main choices are in `docs/decisions.md`.
+
+## Never
+
+- Commit a secret. Real keys go in `.env` locally and in the host's settings when deployed.
+- Scrape pages. Use official feeds and APIs only.
+- Put source text in the instruction part of a prompt. It is data, in its own marked section.
+- Log private data, secrets or source text.
+
+## Modules
+
+Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says what it owns:
+`sources`, `events`, `briefs`, `delivery`, `accounts`, `llm`, `jobs`.
+
+- A change stays in its own module and adds its own migration. If it touches another module's tables
+  or public functions, say so in the pull request.
+- Import another module only through what its `__init__.py` exports.
+- HTTP: a module defines an `APIRouter`, included in `api/app.py`.
+- Jobs: a module defines a `procrastinate.Blueprint` in `tasks.py`, listed in `jobs/app.py`. Enqueue
+  a job by name, as `tests/test_jobs.py` does.
+- Settings: add a typed field to `settings.py` and a line to `.env.example`.
+- The web app calls the API only through `web/lib/api.ts`, and never the database.
+
+## Database
+
+- Application tables go in the `signalmind` schema (`APP_SCHEMA`), queue tables in `jobs`, and
+  nothing in `public`.
+- Database code is async. Every migration has a working `downgrade`.
+- Migrations form one line. If another one merged first, point your `down_revision` at it.
+- Anything that touches private data has a test that another workspace cannot read, change or delete it.
+
+## Tests
+
+- Tests use a real PostgreSQL through the `database` or `settings` fixture. If it is not running,
+  start it; do not skip the tests.
+- Tests never call a live site or a live model. Use recorded responses and a stand-in model.
+- Warnings fail the backend tests. Fix the cause.
+
+## Done
+
+`make check` passes, and the pull request shows how each acceptance check was met. Lock files are
+committed. A new CI job goes in the `needs` list of `All checks`.

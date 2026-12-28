@@ -1,0 +1,102 @@
+# The whole product on one machine: docker compose up
+# With live reload while you edit:   docker compose up --watch
+
+x-backend: &backend
+  build: ./backend
+  env_file:
+    - path: .env
+      required: false
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql://signalmind:signalmind@db:5432/signalmind
+  WEB_ORIGIN: http://localhost:${WEB_PORT:-3000}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: signalmind
+      POSTGRES_PASSWORD: signalmind # Local only: the port is bound to this machine.
+      POSTGRES_DB: signalmind
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h makes this fail while the image is still running its first-start setup.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "signalmind"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *backend
+    environment: *backend-env
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      API_HOST: 0.0.0.0
+    command: ["python", "-m", "signalmind.api"]
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=3)
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    develop: &backend-watch
+      watch:
+        - action: sync+restart
+          path: ./backend/src
+          target: /app/src
+        - action: rebuild
+          path: ./backend/uv.lock
+
+  worker:
+    <<: *backend
+    environment: *backend-env
+    command: ["python", "-m", "signalmind.jobs"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    develop: *backend-watch
+
+  web:
+    build: ./web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:-8000}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch("http://127.0.0.1:3000").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
+      interval: 3s
+      timeout: 20s
+      retries: 20
+    develop:
+      watch:
+        - action: sync
+          path: ./web
+          target: /app
+          ignore: [node_modules/, .next/, out/]
+        - action: rebuild
+          path: ./web/package-lock.json
+
+volumes:
+  db-data:
