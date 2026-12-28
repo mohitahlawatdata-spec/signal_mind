@@ -48,6 +48,19 @@ ROUTES = [
     ("DELETE", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
     *REVIEW_ROUTES,
     *QUALITY_ROUTES,
+    ("GET", "/projects/7f3f1c1e-0000-4000-8000-000000000000/matches"),
+    ("GET", "/briefs"),
+    ("GET", "/briefs/latest"),
+    ("GET", "/briefs/7f3f1c1e-0000-4000-8000-000000000000"),
+    ("GET", "/events"),
+    ("GET", "/events/filters"),
+    ("GET", "/events/7f3f1c1e-0000-4000-8000-000000000000"),
+    ("POST", "/events/7f3f1c1e-0000-4000-8000-000000000000/opened"),
+    ("PUT", "/events/7f3f1c1e-0000-4000-8000-000000000000/rating"),
+    ("DELETE", "/events/7f3f1c1e-0000-4000-8000-000000000000/rating"),
+    ("PUT", "/events/7f3f1c1e-0000-4000-8000-000000000000/saved"),
+    ("DELETE", "/events/7f3f1c1e-0000-4000-8000-000000000000/saved"),
+    ("PUT", "/recommendations/7f3f1c1e-0000-4000-8000-000000000000/status"),
 ]
 OPEN = {
     # Pages that say nothing about anyone

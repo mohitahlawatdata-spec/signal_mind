@@ -56,6 +56,9 @@ To fill your local database with invented sources, events and briefs:
 docker compose exec api python -m signalmind.sample_data
 ```
 
+To see the sample brief in the web app, sign in once and finish the setup, then run the same command with your
+address after it.
+
 A job that fails is tried again, and after its last try it goes on the dead-job list:
 
 ```sh

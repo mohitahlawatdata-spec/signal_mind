@@ -33,6 +33,9 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
 - The web app calls the API only through `web/lib/api.ts`, and never the database.
 - A web page for signed-in people goes in `web/app/(app)/`, which adds the navigation. Use the
   loading, empty and error states in `components/states.tsx`, and the colours in `globals.css`.
+- A rating is recorded only through `rate_event` in `briefs`, whether it comes from email or the web.
+- A page shows a brief, or an event from one, only through the functions in `briefs/reading.py`. They leave
+  out whatever is not approved and due.
 - Topics are the keys in `events/topics.py`, for both events and preferences.
 
 ## Database

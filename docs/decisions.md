@@ -54,3 +54,6 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Reports up to 10 days apart can be one event. It was 7 | With 7 days, 35 of the 105 repeats in the labelled set could never merge. Two databases of advisories copy each other late, so for other news the gain may be smaller. |
 | 2026-12-28 | Still no pgvector | With every answer right, text search let all 105 labelled repeats merge, so finding similar items is not what holds merging back. A real run can still change this. |
 | 2026-12-28 | A claim that a person is unsure about counts as not supported | A reader would doubt it too. |
+| 2026-12-28 | People can open and search only events from their own approved, due briefs | A reviewer can still take back what has not been sent, and nobody learns what others were shown. |
+| 2026-12-28 | Each decision about a project match is a row in `recommendation_change` | `updated_at` alone would lose what was decided before. |
+| 2026-12-28 | Search reads the text of a person's own events, with no search index | A person has at most a few thousand. Add an index if it gets slow. |

@@ -292,3 +292,172 @@ export const rateFromEmail = (key: string, itemId: string, rating: Rating) =>
   send<void>("POST", "/email/rate", { key, item_id: itemId, rating }, {});
 export const switchEmailsFromEmail = (key: string, on: boolean) =>
   send<{ status: EmailStatus }>("POST", "/email/switch", { key, on }, {});
+export type ChangeType =
+  | "release"
+  | "update"
+  | "deprecation"
+  | "security"
+  | "pricing"
+  | "research"
+  | "policy"
+  | "other";
+export type Decision = "seen" | "ignored" | "investigating" | "accepted";
+export type MatchStatus = Decision | "new";
+
+/** One item that covers an event. */
+export type Coverage = {
+  source: string;
+  attribution: string;
+  title: string;
+  /** Empty if the address is not a web page. */
+  url: string | null;
+  published_at: string | null;
+  content_level: "full_text" | "summary_only" | "metadata_only";
+};
+
+/** What an event may mean for a project. */
+export type Match = {
+  id: string;
+  project_id: string;
+  project: string;
+  component: string | null;
+  reason: string;
+  likely_impact: string;
+  uncertainty: string;
+  status: MatchStatus;
+};
+
+type About = {
+  event_id: string;
+  change_type: ChangeType;
+  topics: string[];
+  happened_at: string;
+  summary_only: boolean;
+  sources: Coverage[];
+  disputed_claims: number;
+  matches: Match[];
+  rating: Rating | null;
+  saved: boolean;
+};
+
+/** An event as a brief described it. */
+export type BriefEntry = About & {
+  id: string;
+  title: string;
+  summary: string;
+  reason: string;
+  next_step: string;
+  evidence_limits: string | null;
+  changed_since: boolean;
+};
+
+export type Video = {
+  id: string;
+  title: string;
+  channel: string;
+  url: string | null;
+};
+
+export type Brief = {
+  id: string;
+  /** Like 2027-01-05. */
+  brief_date: string;
+  entries: BriefEntry[];
+  videos: Video[];
+};
+
+export type PastBrief = { id: string; brief_date: string; titles: string[] };
+
+export type Quote = {
+  quote: string;
+  stance: "supports" | "contradicts";
+  source: string;
+  title: string;
+  url: string | null;
+};
+
+export type Claim = {
+  statement: string;
+  basis: "vendor_statement" | "independent_evidence";
+  uncertainty: string | null;
+  quotes: Quote[];
+};
+
+export type EventDetails = About & {
+  title: string;
+  what_changed: string;
+  who_it_affects: string;
+  claims: Claim[];
+  brief_id: string;
+  brief_item_id: string;
+  brief_date: string;
+  reason: string;
+  next_step: string;
+  evidence_limits: string | null;
+};
+
+export type FoundEvent = About & {
+  title: string;
+  what_changed: string;
+  brief_id: string;
+  brief_date: string;
+};
+
+export type Choice = { value: string; name: string };
+export type Filters = {
+  topics: Choice[];
+  sources: Choice[];
+  projects: Choice[];
+};
+
+export type ProjectMatch = Match & {
+  event_id: string;
+  title: string;
+  found_at: string;
+  /** Oldest first. */
+  history: { status: MatchStatus; at: string }[];
+};
+
+export const getLatestBrief = () => call<Brief | null>("GET", "/briefs/latest");
+export const getBrief = (id: string) =>
+  call<Brief>("GET", `/briefs/${encodeURIComponent(id)}`);
+export const getPastBriefs = (before?: string) =>
+  call<{ briefs: PastBrief[]; more: boolean }>(
+    "GET",
+    before ? `/briefs?before=${before}` : "/briefs",
+  );
+
+export const getEvent = (id: string) =>
+  call<EventDetails>("GET", `/events/${encodeURIComponent(id)}`);
+export const getFilters = () => call<Filters>("GET", "/events/filters");
+/** `query` has any of q, topic, source, project, since, until and saved. */
+export const searchEvents = (query: string, page: number) =>
+  call<{ results: FoundEvent[]; more: boolean }>(
+    "GET",
+    `/events?${query}&page=${page}`,
+  );
+
+/** Tells the API that the event's new project matches have been seen. */
+export const markOpened = (eventId: string) =>
+  call<void>("POST", `/events/${eventId}/opened`);
+export const rateEvent = (
+  eventId: string,
+  rating: Rating | null,
+  briefItemId: string,
+) =>
+  rating
+    ? call<void>("PUT", `/events/${eventId}/rating`, {
+        rating,
+        brief_item_id: briefItemId,
+      })
+    : call<void>("DELETE", `/events/${eventId}/rating`);
+export const saveEvent = (eventId: string, saved: boolean) =>
+  call<void>(saved ? "PUT" : "DELETE", `/events/${eventId}/saved`);
+
+export const getProjectMatches = (projectId: string) =>
+  call<ProjectMatch[]>(
+    "GET",
+    `/projects/${encodeURIComponent(projectId)}/matches`,
+  );
+export const decideMatch = (matchId: string, status: Decision) =>
+  call<void>("PUT", `/recommendations/${matchId}/status`, { status });

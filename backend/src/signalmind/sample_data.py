@@ -3,7 +3,9 @@
 Each of two people has a finished brief for today and one for tomorrow that waits for review.
 
     python -m signalmind.sample_data
+    python -m signalmind.sample_data you@example.com
 
+With an address it also gives that person the sample briefs. They must have signed in once.
 Loading it again changes nothing. Sample events are shared content, so every user of the
 database would see them; it therefore refuses a database that is not on this machine.
 """
@@ -18,6 +20,7 @@ from uuid import UUID, uuid5
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from signalmind.accounts import (
@@ -29,8 +32,16 @@ from signalmind.accounts import (
     TopicPreference,
     ensure_personal_workspace,
     invite,
+    list_workspace_ids,
 )
-from signalmind.briefs import Brief, BriefItem, Feedback, Recommendation, SavedItem
+from signalmind.briefs import (
+    Brief,
+    BriefItem,
+    Feedback,
+    Recommendation,
+    RecommendationChange,
+    SavedItem,
+)
 from signalmind.db import (
     SystemSession,
     WorkspaceSession,
@@ -194,6 +205,20 @@ async def load_sample_data(engine: AsyncEngine) -> dict[str, UUID]:
                 await _add_person(own, person, now)
         workspaces[person.key] = workspace_id
     return workspaces
+
+
+async def give_sample_briefs(engine: AsyncEngine, email: str) -> bool:
+    """Give a person who has signed in the first sample person's project and brief."""
+    now = datetime.now(UTC)
+    async with system_session(engine) as session:
+        workspace_ids = await list_workspace_ids(session)
+    for workspace_id in workspace_ids:
+        async with workspace_session(engine, workspace_id) as own:
+            if await own.scalar(select(Member.id).where(Member.email == email.strip().lower())):
+                if await own.scalar(select(Brief.id).limit(1)) is None:
+                    await _add_person(own, ASHA, now)
+                return True
+    return False
 
 
 async def _add_sources(session: SystemSession, now: datetime) -> None:
@@ -478,10 +503,21 @@ async def _add_person(session: WorkspaceSession, person: Person, now: datetime) 
             job_role=person.job_role, time_zone=person.time_zone, onboarded_at=now
         )
     )
-    session.add_all(TopicPreference(member_id=member_id, topic=topic) for topic in person.topics)
-    session.add_all(
-        SourceSubscription(member_id=member_id, source_id=source_id)
-        for source_id in await session.scalars(select(Source.id))
+    # Someone who signed in may have chosen some of these already.
+    await session.execute(
+        insert(TopicPreference)
+        .values([{"member_id": member_id, "topic": topic} for topic in person.topics])
+        .on_conflict_do_nothing()
+    )
+    await session.execute(
+        insert(SourceSubscription)
+        .values(
+            [
+                {"member_id": member_id, "source_id": source_id}
+                for source_id in await session.scalars(select(Source.id))
+            ]
+        )
+        .on_conflict_do_nothing()
     )
     project = Project(
         name=person.project,
@@ -501,7 +537,8 @@ async def _add_person(session: WorkspaceSession, person: Person, now: datetime) 
     brief = Brief(
         member_id=member_id,
         brief_date=today,
-        send_at=datetime.combine(today, time(8), ZoneInfo(person.time_zone)),
+        # Early in the morning the hour is still to come, and the brief would not show yet.
+        send_at=min(datetime.combine(today, time(8), ZoneInfo(person.time_zone)), now),
         status="ready",
     )
     session.add(brief)
@@ -516,9 +553,15 @@ async def _add_person(session: WorkspaceSession, person: Person, now: datetime) 
         likely_impact=person.likely_impact,
         uncertainty=person.uncertainty,
         relevance=Decimal(person.picks[0][3]),
+        status="investigating",
     )
     session.add(match)
     await session.flush()
+    session.add(
+        RecommendationChange(
+            recommendation_id=match.id, member_id=member_id, status="investigating"
+        )
+    )
 
     items = [
         await _pick(session, brief, position, pick)
@@ -602,6 +645,9 @@ async def main() -> None:
     engine = create_engine(database_url)
     try:
         await load_sample_data(engine)
+        for email in sys.argv[1:]:
+            if not await give_sample_briefs(engine, email):
+                sys.exit(f"{email} has not signed in yet. Sign in once, then run this again.")
     finally:
         await engine.dispose()
     sys.stdout.write("Sample data is loaded.\n")
