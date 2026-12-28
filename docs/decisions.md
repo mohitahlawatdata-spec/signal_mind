@@ -25,4 +25,9 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | A site's name is looked up once, checked, and that address is used for the connection | Checking and then letting the HTTP client look again leaves a gap in which the answer can change. |
 | 2026-12-28 | Items older than 30 days are not added | Many feeds list every post ever made, and each new item costs model time later. |
 | 2026-12-28 | Live collecting is off unless `COLLECT_SOURCES` is true | Laptops and test runs should not poll other people's sites. |
+| 2026-12-28 | An item joins a story only if the model says "same" about each item in it, and "unsure" counts as no | A repeated story costs a reader seconds. A wrong merge hides news and mixes up facts. |
+| 2026-12-28 | Two GitHub releases, or two titles with different version numbers, are never merged, and no model is asked | Shared names make them look alike, and this case must never go wrong. |
+| 2026-12-28 | Quotes are checked in the code and again by the database, and a claim's numbers must be in what it cites | The product rests on this, so it must not depend on a model or on one code path. |
+| 2026-12-28 | An event is stored only once it has a checked claim, and its uncertainty notes are fixed sentences from the code | Every stored event can be shown, and nothing in it is a model's unsupported word. |
+| 2026-12-28 | Only a feed can give independent evidence | Release notes, papers and model pages are written by the people whose work they describe. |
 | 2026-12-28 | Finished jobs are deleted from the queue, and failed ones stay until someone retries them | `job_run` keeps the history, so the queue holds only what still needs work. |

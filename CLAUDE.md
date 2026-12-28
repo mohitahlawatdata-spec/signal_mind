@@ -52,6 +52,13 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
 - A job that calls a model uses `retry=PauseAtCap(otherwise=...)`, so that it waits at a spending cap.
 - Never put text in a span, a batch key or a `usage_record`.
 
+## Events
+
+- Items reach a model or an event only through `events/materials.py`, which obeys source policies.
+- Text that a model wrote is never stored as fact on its own word. A claim passes the checks in
+  `events/writing.py`, and the database refuses a quote that is not in the version it cites.
+- When it is not clear that two items report the same event, they stay apart.
+
 ## Tests
 
 - Tests use a real PostgreSQL through the `database` or `settings` fixture. If it is not running,
