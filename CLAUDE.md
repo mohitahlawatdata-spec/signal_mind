@@ -18,8 +18,12 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   or public functions, say so in the pull request.
 - Import another module only through what its `__init__.py` exports.
 - HTTP: a module defines an `APIRouter`, included in `api/app.py`.
-- Jobs: a module defines a `procrastinate.Blueprint` in `tasks.py`, listed in `jobs/app.py`. Enqueue
-  a job by name, as `tests/test_jobs.py` does.
+- Jobs: a module defines a `procrastinate.Blueprint` called `blueprint` in `tasks.py`, and its name goes
+  in `MODULES_WITH_JOBS` in `jobs/app.py`. Enqueue a job by name, as `tests/test_jobs.py` does. A task
+  takes its settings and database from `resources(context)`, wraps its work in `recorded_run`, and
+  raises `JobFailure` for a failure it understands. It can run twice, so make repeating it harmless.
+- Sources: fetch an address only through `sources/fetch.py`. Add a source to `sources/starter.py` only
+  after checking its terms, with a row in `docs/source-rights.md`.
 - Settings: add a typed field to `settings.py` and a line to `.env.example`.
 - The web app calls the API only through `web/lib/api.ts`, and never the database.
 
