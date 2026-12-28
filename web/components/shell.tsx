@@ -15,7 +15,10 @@ const PAGES = [
   { href: "/settings", label: "Settings" },
 ];
 
-const REVIEW = { href: "/review", label: "Review" };
+const FOR_REVIEWER = [
+  { href: "/review", label: "Review" },
+  { href: "/quality", label: "Quality" },
+];
 
 /** Navigation around every page of a person who has finished onboarding. */
 export function Shell({ children }: { children: ReactNode }) {
@@ -46,7 +49,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <nav aria-label="Main">
         <ul>
-          {(account.reviewer ? [...PAGES, REVIEW] : PAGES).map(
+          {(account.reviewer ? [...PAGES, ...FOR_REVIEWER] : PAGES).map(
             ({ href, label }) => {
               const inside =
                 href === "/" ? path === "/" : path.startsWith(href);

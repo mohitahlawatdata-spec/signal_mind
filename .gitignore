@@ -11,6 +11,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# Answers that `make quality` keeps, and its rehearsals. Results with real models are committed.
+backend/.model_answers/
+backend/quality_results/rehearsal-*
+
 # Web
 node_modules/
 .next/

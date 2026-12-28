@@ -23,8 +23,9 @@ from signalmind.events.tables import ItemReview, ReviewOutcome
 from signalmind.llm import Answer
 from signalmind.sources import Item, ItemVersion, Source
 
-# Coverage further apart than this is taken to be about different events.
-SAME_EVENT_WITHIN = timedelta(days=7)
+# Coverage further apart than this is taken to be about different events. On the labelled set,
+# 7 days kept 35 of 105 repeats apart whatever the model said, and 10 days none.
+SAME_EVENT_WITHIN = timedelta(days=10)
 MOST_ITEMS = 50
 _TRIAGE_CHARACTERS = 4_000
 # A shorter text, such as "Bug fixes", can be the same under two different releases.

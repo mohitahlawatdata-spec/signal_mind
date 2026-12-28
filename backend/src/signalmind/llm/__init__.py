@@ -8,9 +8,11 @@ name, the data to read and the `Answer` format to return. Then:
 
 Every call is counted against the spending caps before it is sent. Do not hold a database
 transaction open while calling. In tests, build a `Gateway` with a `StandInModel`.
+`RememberingModel` keeps answers on disk, and is only for measuring quality on the labelled set.
 """
 
-from signalmind.llm.catalog import Task, TaskName
+from signalmind.llm.anthropic_model import AnthropicModel
+from signalmind.llm.catalog import Task, TaskName, Usage
 from signalmind.llm.errors import (
     BadFormat,
     CapReached,
@@ -24,12 +26,17 @@ from signalmind.llm.errors import (
 from signalmind.llm.gateway import Answer, Call, Gateway, create_gateway
 from signalmind.llm.model import Model, ModelReply, ModelRequest
 from signalmind.llm.pause import PauseAtCap
+from signalmind.llm.prompts import PROMPTS, prompt_versions
+from signalmind.llm.remembering import BudgetSpent, RememberingModel
 from signalmind.llm.stand_in import StandInModel
 from signalmind.llm.tables import CallOutcome, UsageRecord
 
 __all__ = [
+    "PROMPTS",
     "Answer",
+    "AnthropicModel",
     "BadFormat",
+    "BudgetSpent",
     "Call",
     "CallOutcome",
     "CapReached",
@@ -42,11 +49,14 @@ __all__ = [
     "PauseAtCap",
     "Refused",
     "Rejected",
+    "RememberingModel",
     "StandInModel",
     "Task",
     "TaskName",
     "TimedOut",
     "Unavailable",
+    "Usage",
     "UsageRecord",
     "create_gateway",
+    "prompt_versions",
 ]

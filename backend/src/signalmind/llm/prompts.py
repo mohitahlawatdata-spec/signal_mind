@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from signalmind.llm.catalog import TaskName
+from signalmind.llm.catalog import TASKS, TaskName
 
 PROMPTS = Path(__file__).parent / "prompts"
 
@@ -46,6 +46,11 @@ def load_prompt(task: TaskName, directory: Path = PROMPTS) -> Prompt:
     number = max(versions)
     text = f"{versions[number].read_text(encoding='utf-8').strip()}\n\n{DATA_RULES}"
     return Prompt(text, f"v{number}-{hashlib.sha256(text.encode()).hexdigest()[:8]}")
+
+
+def prompt_versions(directory: Path = PROMPTS) -> dict[str, str]:
+    """The version of every task's prompt that is in use."""
+    return {task: load_prompt(task, directory).version for task in TASKS}
 
 
 def mark_as_data(sections: Mapping[str, str]) -> str:

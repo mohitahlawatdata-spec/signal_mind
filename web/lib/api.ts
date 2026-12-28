@@ -109,6 +109,50 @@ export type ItemChange = {
 
 export type Rating = "relevant" | "not_relevant" | "skipped";
 
+/** One claim of a random sample, with the quotes that should support it. */
+export type ClaimVerdict = "supported" | "not_supported" | "unsure";
+
+export type SampledClaim = {
+  id: string;
+  event_title: string;
+  statement: string;
+  uncertainty: string | null;
+  quotes: { quote: string; source: string; title: string; url: string }[];
+  verdict: ClaimVerdict | null;
+};
+
+export type ClaimSample = {
+  name: string;
+  made_at: string;
+  claims: SampledClaim[];
+};
+
+export type Share = { count: number; out_of: number };
+
+export type Week = {
+  starts_at: string;
+  is_over: boolean;
+  readers: number;
+  relevant: Share;
+  came_back: Share;
+  on_time: Share;
+  summary_only: Share;
+  /** Amounts in US dollars, as decimal text */
+  model_cost_usd: string;
+  cost_per_reader_usd: string | null;
+};
+
+export type QualityReport = {
+  /** Newest first. The first is the current week. */
+  weeks: Week[];
+  claims: {
+    name: string;
+    size: number;
+    checked: number;
+    supported: number;
+  } | null;
+};
+
 /** A failed call. The message can be shown to the person as it is. */
 export class ApiError extends Error {
   constructor(
@@ -228,6 +272,13 @@ export const changeItem = (
 ) => call<void>("PUT", `${reviewPath(brief)}/items/${itemId}`, change);
 export const dropItem = (brief: HeldBrief, itemId: string) =>
   call<void>("DELETE", `${reviewPath(brief)}/items/${itemId}`);
+
+export const getWeeks = () => call<QualityReport>("GET", "/quality/weeks");
+export const getClaims = () =>
+  call<ClaimSample | null>("GET", "/quality/claims");
+export const takeSample = () => call<ClaimSample>("POST", "/quality/claims");
+export const checkClaim = (id: string, verdict: ClaimVerdict) =>
+  call<void>("PUT", `/quality/claims/${id}`, { verdict });
 
 // Links in emails work without signing in: the key in the link says whose email it was.
 export const getRatedItem = (key: string, itemId: string) =>

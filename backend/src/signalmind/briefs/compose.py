@@ -118,6 +118,7 @@ async def compose_brief(
     send_at: datetime,
     job_run_id: UUID,
     last_try: bool,
+    as_of: datetime | None = None,
 ) -> Sequence[BriefItem]:
     """The items of a member's next brief, best first and then new videos. Often fewer than five.
 
@@ -125,8 +126,11 @@ async def compose_brief(
     project matches they refer to are saved here, and running this again replaces them. Without a
     gateway, projects are matched by name alone. Raises a `ModelError` if waiting could give a
     better brief in time, unless this is the `last_try`.
+
+    With `as_of`, it is the brief that the events known now would have given at that moment. That
+    is for measuring quality on past news.
     """
-    now = datetime.now(UTC)
+    now = as_of or datetime.now(UTC)
     async with workspace_session(engine, workspace_id) as session:
         member = await _load_member(session, member_id, now)
         found = await _load_candidates(session, member, now)
@@ -269,10 +273,11 @@ async def _load_candidates(
         event
         for event in await session.scalars(
             select(Event).where(
+                Event.happened_at <= now,
                 or_(
                     Event.happened_at > since,
                     (Event.revision > 1) & (Event.updated_at > since),
-                )
+                ),
             )
         )
         if event.id not in member.disliked

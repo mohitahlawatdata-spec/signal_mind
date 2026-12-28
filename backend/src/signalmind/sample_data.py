@@ -50,6 +50,7 @@ from signalmind.events import (
 )
 from signalmind.jobs import JobRun
 from signalmind.llm import UsageRecord
+from signalmind.quality import ClaimCheck
 from signalmind.settings import get_settings
 from signalmind.sources import Item, ItemVersion, Source, SourcePolicy
 
@@ -161,6 +162,24 @@ async def load_sample_data(engine: AsyncEngine) -> dict[str, UUID]:
         if await session.get(Source, sample_id("source northwind")) is None:
             await _add_sources(session, now)
             await _add_events(session, now)
+            session.add(
+                ClaimCheck(
+                    sample="Sample data",
+                    position=1,
+                    event_title="Lark 4",
+                    statement="Lark 4 is available today.",
+                    quotes=[
+                        {
+                            "quote": "Lark 4 is available today",
+                            "source": "Northwind",
+                            "title": "Introducing Lark 4",
+                            "url": "https://northwind.example/lark-4",
+                        }
+                    ],
+                    verdict="supported",
+                    checked_at=now,
+                )
+            )
 
     workspaces = {}
     for person in PEOPLE:
