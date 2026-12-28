@@ -11,9 +11,12 @@ from sqlalchemy import delete, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 
 from signalmind.accounts.auth import CurrentUser, Database, OwnWorkspace, SignedIn
+from signalmind.accounts.emails import switch_emails
 from signalmind.accounts.schedule import next_brief_at
 from signalmind.accounts.tables import (
     BriefFrequency,
+    EmailStatus,
+    Member,
     Profile,
     SkillLevel,
     SourceSubscription,
@@ -62,6 +65,9 @@ async def topics() -> list[TopicOut]:
 
 class Account(BaseModel):
     email: str
+    email_status: EmailStatus
+    # May look at and approve other people's briefs
+    reviewer: bool
     onboarded: bool
     job_role: str | None
     skill_level: SkillLevel
@@ -71,7 +77,7 @@ class Account(BaseModel):
     brief_hour: int
     brief_weekday: int
     topics: list[str]
-    # Empty until onboarding is finished
+    # Empty until onboarding is finished, and while emails are off
     next_brief_at: datetime | None
 
 
@@ -97,6 +103,9 @@ async def _account(session: WorkspaceSession, user: CurrentUser) -> Account:
     profile = (
         await session.scalars(select(Profile).where(Profile.member_id == user.member_id))
     ).one()
+    email_status = (
+        await session.scalars(select(Member.email_status).where(Member.id == user.member_id))
+    ).one()
     followed = await session.scalars(
         select(TopicPreference.topic)
         .where(TopicPreference.member_id == user.member_id)
@@ -104,6 +113,8 @@ async def _account(session: WorkspaceSession, user: CurrentUser) -> Account:
     )
     return Account(
         email=user.email,
+        email_status=email_status,
+        reviewer=user.is_reviewer,
         onboarded=profile.onboarded_at is not None,
         job_role=profile.job_role,
         skill_level=profile.skill_level,
@@ -113,7 +124,11 @@ async def _account(session: WorkspaceSession, user: CurrentUser) -> Account:
         brief_hour=profile.brief_hour,
         brief_weekday=profile.brief_weekday,
         topics=list(followed),
-        next_brief_at=next_brief_at(profile, datetime.now(UTC)) if profile.onboarded_at else None,
+        next_brief_at=(
+            next_brief_at(profile, datetime.now(UTC))
+            if profile.onboarded_at and email_status == "ok"
+            else None
+        ),
     )
 
 
@@ -146,6 +161,21 @@ async def change_account(change: AccountChange, user: SignedIn, session: OwnWork
             .on_conflict_do_nothing()
         )
     await session.flush()
+    return await _account(session, user)
+
+
+class EmailSwitch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    on: bool
+
+
+@router.put("/account/emails")
+async def change_emails(change: EmailSwitch, user: SignedIn, session: OwnWorkspace) -> Account:
+    """Stop the briefs, or start them again after stopping them."""
+    status = await switch_emails(session, user.member_id, on=change.on)
+    if change.on and status != "ok":
+        raise HTTPException(409, "Your address refused our email. Sign in with another address.")
     return await _account(session, user)
 
 

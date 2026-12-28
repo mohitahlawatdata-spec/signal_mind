@@ -132,7 +132,7 @@ async def test_loading_sample_data_twice_changes_nothing(database: PostgresDsn) 
         first = await load_sample_data(engine)
         before = rows()
         assert all(before.values()), before
-        assert before["brief"] == 2
+        assert before["brief"] == 4
         assert await load_sample_data(engine) == first
         assert rows() == before
     finally:

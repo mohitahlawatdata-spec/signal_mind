@@ -1,5 +1,6 @@
 "use client";
 
+import { EmailSwitch } from "@/components/email-switch";
 import { useSession } from "@/components/session";
 import {
   AboutYouForm,
@@ -23,6 +24,10 @@ export function SettingsForms() {
       <section aria-labelledby="you">
         <h2 id="you">About you</h2>
         <AboutYouForm submitLabel="Save details" />
+      </section>
+      <section aria-labelledby="emails">
+        <h2 id="emails">Email</h2>
+        <EmailSwitch />
       </section>
       <section aria-labelledby="account">
         <h2 id="account">Account</h2>

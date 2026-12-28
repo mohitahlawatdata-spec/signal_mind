@@ -1,6 +1,7 @@
 """Only an invited person with a genuine token gets in."""
 
 import json
+import re
 import time
 from typing import Any
 
@@ -17,9 +18,18 @@ from signalmind.db import system_session
 
 from .signed_in import ISSUER, SignInService, Site
 
+AN_ID = "7f3f1c1e-0000-4000-8000-000000000000"
+# Only for the reviewer, as tests/test_review.py checks
+REVIEW_ROUTES = [
+    ("GET", "/reviews"),
+    ("PUT", f"/reviews/{AN_ID}/{AN_ID}"),
+    ("PUT", f"/reviews/{AN_ID}/{AN_ID}/items/{AN_ID}"),
+    ("DELETE", f"/reviews/{AN_ID}/{AN_ID}/items/{AN_ID}"),
+]
 ROUTES = [
     ("GET", "/account"),
     ("PATCH", "/account"),
+    ("PUT", "/account/emails"),
     ("POST", "/account/finish-onboarding"),
     ("GET", "/account/sources"),
     ("POST", "/account/sources"),
@@ -30,9 +40,21 @@ ROUTES = [
     ("GET", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
     ("PUT", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
     ("DELETE", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
+    *REVIEW_ROUTES,
 ]
-# Pages that say nothing about anyone
-OPEN = {("GET", "/health"), ("GET", "/topics")}
+OPEN = {
+    # Pages that say nothing about anyone
+    ("GET", "/health"),
+    ("GET", "/topics"),
+    # Links in emails, which carry their own proof, and Resend's signed reports. They are
+    # tested in tests/test_email_links.py and tests/test_receipts.py.
+    ("POST", "/email/item"),
+    ("POST", "/email/rate"),
+    ("POST", "/email/switch"),
+    ("POST", "/email/unsubscribe"),
+    ("GET", "/email/unsubscribe"),
+    ("POST", "/email/reports"),
+}
 
 
 def test_every_route_needs_a_signed_in_person(site: Site) -> None:
@@ -42,10 +64,7 @@ def test_every_route_needs_a_signed_in_person(site: Site) -> None:
         (method, path.replace("7f3f1c1e-0000-4000-8000-000000000000", "ID"))
         for method, path in ROUTES
     }
-    plain = {
-        (method, path.replace("{source_id}", "ID").replace("{project_id}", "ID"))
-        for method, path in documented - OPEN
-    }
+    plain = {(method, re.sub(r"\{\w+\}", "ID", path)) for method, path in documented - OPEN}
     assert plain == tested, "add the new route to ROUTES, or to OPEN if it is public"
     for method, path in ROUTES:
         assert site.client.request(method, path).status_code == 401, path

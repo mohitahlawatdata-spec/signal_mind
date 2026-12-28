@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useState } from "react";
 
 /** A label, an optional hint and one control, connected for screen readers. */
 export function Field({
@@ -101,5 +101,39 @@ export function Submit({
         {children}
       </div>
     </div>
+  );
+}
+
+/** A button for something that cannot be undone: it asks once, in its own place. */
+export function SureButton({
+  label,
+  ask,
+  subject,
+  disabled,
+  onSure,
+}: {
+  label: string;
+  /** The label of the second press, like "Yes, drop it". */
+  ask: string;
+  /** What it is about, for screen readers. */
+  subject: string;
+  disabled: boolean;
+  onSure: () => void;
+}) {
+  const [asking, setAsking] = useState(false);
+  return (
+    <button
+      type="button"
+      className={asking ? "button danger" : "button"}
+      disabled={disabled}
+      aria-label={`${asking ? ask : label}: ${subject}`}
+      onClick={() => {
+        if (asking) onSure();
+        setAsking(!asking);
+      }}
+      onBlur={() => setAsking(false)}
+    >
+      {asking ? ask : label}
+    </button>
   );
 }

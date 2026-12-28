@@ -14,6 +14,7 @@ from signalmind.accounts import (
 )
 from signalmind.api import health
 from signalmind.db import create_engine
+from signalmind.delivery import email_router, review_router
 from signalmind.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -27,6 +28,7 @@ def create_app(settings: Settings) -> FastAPI:
         await app.state.engine.dispose()
 
     app = FastAPI(title="SignalMind API", lifespan=lifespan)
+    app.state.settings = settings
     auth_url = settings.auth_url.rstrip("/")
     app.state.token_verifier = TokenVerifier(
         issuer=auth_url,
@@ -44,6 +46,8 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(health.router)
     app.include_router(account_router)
     app.include_router(projects_router)
+    app.include_router(review_router)
+    app.include_router(email_router)
     return app
 
 

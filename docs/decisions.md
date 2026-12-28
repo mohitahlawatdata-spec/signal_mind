@@ -27,3 +27,9 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Docker Compose runs the real Supabase Auth server | Sign-in is tested as it will run, without an account. |
 | 2026-12-28 | The time of the next brief is worked out from the profile when needed, never stored | A changed setting applies to the very next brief. |
 | 2026-12-28 | One fixed list of topics for events and preferences | A preference always matches something. |
+| 2026-12-28 | An email's key at Resend is the ID of its delivery row, written before sending | After a crash nobody can know whether an email went out. Offering it again under the same key is safe either way, for 24 hours. |
+| 2026-12-28 | A brief is not sent more than 6 hours late | It is out of date by then, and every retry stays inside those 24 hours. |
+| 2026-12-28 | Approval is stored on the brief, and sending checks it again | In review mode, a brief that something else marked as ready still cannot go out. |
+| 2026-12-28 | The reviewer is one address in the settings | No page or database row can make someone else the reviewer. |
+| 2026-12-28 | Links in briefs carry a random secret of that one email, after the `#` | They work without signing in, need no extra key to set up, and stay out of server logs. |
+| 2026-12-28 | Rating and unsubscribing take a press on a page | Mail scanners open every link, and would otherwise rate and unsubscribe for people. |

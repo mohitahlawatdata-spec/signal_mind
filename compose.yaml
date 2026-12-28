@@ -12,6 +12,9 @@ x-backend-env: &backend-env
   WEB_ORIGIN: http://localhost:${WEB_PORT:-3000}
   AUTH_URL: http://localhost:${AUTH_PORT:-9999}
   AUTH_KEYS_URL: http://auth:9999/.well-known/jwks.json
+  API_URL: http://localhost:${API_PORT:-8000}
+  # Briefs go to the inbox at http://localhost:8025, even if .env has a key for Resend.
+  EMAIL_INBOX_URL: http://mail:8025
 
 services:
   db:
@@ -136,6 +139,8 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      mail:
+        condition: service_started
     develop: *backend-watch
 
   web:

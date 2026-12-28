@@ -1,6 +1,7 @@
 """Who is calling: checks the Supabase Auth token on every request.
 
 A route that needs a signed-in person takes `user: SignedIn` or `session: OwnWorkspace`.
+A route that reaches other people's briefs takes `reviewer: Reviewer`.
 """
 
 import asyncio
@@ -20,6 +21,7 @@ from signalmind.accounts.invites import is_invited
 from signalmind.accounts.tables import Member
 from signalmind.accounts.workspaces import ensure_personal_workspace
 from signalmind.db import WorkspaceSession, system_session, workspace_session
+from signalmind.settings import Settings
 
 # Public-key algorithms only. With a shared secret, whoever can check a token can forge one.
 ALGORITHMS = ["ES256", "RS256", "EdDSA"]
@@ -111,6 +113,7 @@ class CurrentUser:
     email: str
     workspace_id: UUID
     member_id: UUID
+    is_reviewer: bool
 
 
 def database(request: Request) -> AsyncEngine:
@@ -147,10 +150,22 @@ async def _current_user(
         member_id = (
             await own.scalars(select(Member.id).where(Member.user_id == identity.user_id))
         ).one()
-    return CurrentUser(identity.user_id, identity.email, workspace_id, member_id)
+    # The address is proven by the token, so nobody becomes the reviewer by typing it in.
+    settings: Settings = request.app.state.settings
+    is_reviewer = identity.email == settings.reviewer_email
+    return CurrentUser(identity.user_id, identity.email, workspace_id, member_id, is_reviewer)
 
 
 SignedIn = Annotated[CurrentUser, Depends(_current_user)]
+
+
+async def _reviewer(user: SignedIn) -> CurrentUser:
+    if not user.is_reviewer:
+        raise HTTPException(403, "Only the reviewer can open this.")
+    return user
+
+
+Reviewer = Annotated[CurrentUser, Depends(_reviewer)]
 
 
 async def _own_workspace(engine: Database, user: SignedIn) -> AsyncIterator[WorkspaceSession]:

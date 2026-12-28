@@ -1,4 +1,6 @@
-"""Invented sources, events and two finished briefs, for building pages before real ones exist.
+"""Invented sources, events and briefs, for building pages before real ones exist.
+
+Each of two people has a finished brief for today and one for tomorrow that waits for review.
 
     python -m signalmind.sample_data
 
@@ -66,6 +68,8 @@ class Person:
     picks: tuple[tuple[str, str, str, str], ...]
     likely_impact: str
     uncertainty: str
+    # Event, reason, next step and score of the one item in tomorrow's brief
+    tomorrow: tuple[str, str, str, str]
 
     @property
     def user_id(self) -> UUID:
@@ -98,6 +102,12 @@ ASHA = Person(
     ),
     likely_impact="A lower cost per answer, if quality in Hindi holds.",
     uncertainty="No source tested Hindi, so the published scores may not carry over.",
+    tomorrow=(
+        "relay-fix",
+        "It is a security fix in a library that many AI apps use.",
+        "Search your lock files for Relay SDK, in case another package brings it in.",
+        "0.52",
+    ),
 )
 BEN = Person(
     key="ben",
@@ -125,6 +135,12 @@ BEN = Person(
     ),
     likely_impact="Access tokens may already be in your logs.",
     uncertainty="The notes do not say which settings turn on the affected logging.",
+    tomorrow=(
+        "cache-paper",
+        "Support questions often start with the same long instructions.",
+        "Measure how much of each request is the same text.",
+        "0.58",
+    ),
 )
 PEOPLE = (ASHA, BEN)
 
@@ -440,25 +456,11 @@ async def _add_person(session: WorkspaceSession, person: Person, now: datetime) 
     session.add(match)
     await session.flush()
 
-    items = []
-    for position, (key, reason, next_step, score) in enumerate(person.picks, start=1):
-        event = await session.get_one(Event, sample_id(f"event {key}"))
-        items.append(
-            BriefItem(
-                brief_id=brief.id,
-                position=position,
-                title=event.title,
-                event_id=event.id,
-                event_revision=event.revision,
-                summary=event.what_changed,
-                reason=reason,
-                next_step=next_step,
-                evidence_limits="Only a summary was available." if event.summary_only else None,
-                score=Decimal(score),
-                score_parts={"topic_fit": float(score)},
-                recommendation_id=match.id if position == 1 else None,
-            )
-        )
+    items = [
+        await _pick(session, brief, position, pick)
+        for position, pick in enumerate(person.picks, start=1)
+    ]
+    items[0].recommendation_id = match.id
     video = await session.get_one(Item, sample_id("item dee-video"))
     items.append(
         BriefItem(
@@ -470,6 +472,17 @@ async def _add_person(session: WorkspaceSession, person: Person, now: datetime) 
     )
     session.add_all(items)
     await session.flush()
+
+    tomorrow = today + timedelta(days=1)
+    held = Brief(
+        member_id=member_id,
+        brief_date=tomorrow,
+        send_at=datetime.combine(tomorrow, time(8), ZoneInfo(person.time_zone)),
+        status="in_review",
+    )
+    session.add(held)
+    await session.flush()
+    session.add(await _pick(session, held, 1, person.tomorrow))
 
     session.add_all(
         [
@@ -495,6 +508,26 @@ async def _add_person(session: WorkspaceSession, person: Person, now: datetime) 
                 sent_at=now,
             ),
         ]
+    )
+
+
+async def _pick(
+    session: WorkspaceSession, brief: Brief, position: int, pick: tuple[str, str, str, str]
+) -> BriefItem:
+    key, reason, next_step, score = pick
+    event = await session.get_one(Event, sample_id(f"event {key}"))
+    return BriefItem(
+        brief_id=brief.id,
+        position=position,
+        title=event.title,
+        event_id=event.id,
+        event_revision=event.revision,
+        summary=event.what_changed,
+        reason=reason,
+        next_step=next_step,
+        evidence_limits="Only a summary was available." if event.summary_only else None,
+        score=Decimal(score),
+        score_parts={"topic_fit": float(score)},
     )
 
 

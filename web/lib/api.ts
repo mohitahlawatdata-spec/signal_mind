@@ -18,10 +18,16 @@ export type Settings = {
   topics: string[];
 };
 
+/** Briefs are sent only when "ok". The person can undo only "unsubscribed". */
+export type EmailStatus = "ok" | "bounced" | "complained" | "unsubscribed";
+
 export type Account = Settings & {
   email: string;
+  email_status: EmailStatus;
+  /** May look at and approve other people's briefs. */
+  reviewer: boolean;
   onboarded: boolean;
-  /** Empty until onboarding is finished. */
+  /** Empty until onboarding is finished, and while emails are off. */
   next_brief_at: string | null;
 };
 
@@ -52,6 +58,57 @@ export type ProjectDetails = {
 
 export type Project = ProjectDetails & { id: string };
 
+export type HeldItem = {
+  id: string;
+  kind: "event" | "video";
+  title: string;
+  summary: string | null;
+  reason: string | null;
+  next_step: string | null;
+  evidence_limits: string | null;
+  match: {
+    project: string;
+    component: string | null;
+    likely_impact: string;
+    uncertainty: string;
+  } | null;
+  sources: { title: string; url: string; attribution: string }[];
+  claims: {
+    statement: string;
+    basis: "vendor_statement" | "independent_evidence";
+    uncertainty: string | null;
+    quotes: {
+      text: string;
+      stance: "supports" | "contradicts";
+      source: string;
+    }[];
+  }[];
+};
+
+/** Someone's brief that is not sent yet: waiting for approval, or approved ("ready"). */
+export type HeldBrief = {
+  id: string;
+  workspace_id: string;
+  reader: string;
+  job_role: string | null;
+  status: "in_review" | "ready";
+  send_at: string;
+  time_zone: string;
+  items: HeldItem[];
+};
+
+export type ItemChange = {
+  title: string;
+  summary: string;
+  reason: string;
+  next_step: string;
+  evidence_limits: string;
+  likely_impact?: string;
+  uncertainty?: string;
+};
+
+export type Rating = "relevant" | "not_relevant" | "skipped";
+
 /** A failed call. The message can be shown to the person as it is. */
 export class ApiError extends Error {
   constructor(
@@ -73,13 +130,24 @@ async function call<T>(
   if (error && error.name === "AuthRetryableFetchError") throw noAnswer();
   if (!data.session) throw new ApiError(401, "Sign in to continue.");
 
+  return send(method, path, body, {
+    Authorization: `Bearer ${data.session.access_token}`,
+  });
+}
+
+async function send<T>(
+  method: string,
+  path: string,
+  body: unknown,
+  headers: Record<string, string>,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       cache: "no-store",
       headers: {
-        Authorization: `Bearer ${data.session.access_token}`,
+        ...headers,
         ...(body !== undefined && { "Content-Type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -125,6 +193,9 @@ export const changeAccount = (change: Partial<Settings>) =>
 export const finishOnboarding = () =>
   call<Account>("POST", "/account/finish-onboarding");
 
+export const switchEmails = (on: boolean) =>
+  call<Account>("PUT", "/account/emails", { on });
+
 export const getSources = () => call<Source[]>("GET", "/account/sources");
 export const addSource = (kind: NewSourceKind, address: string) =>
   call<void>("POST", "/account/sources", { kind, address });
@@ -142,3 +213,31 @@ export const saveProject = (id: string | null, project: ProjectDetails) =>
     : call<Project>("POST", "/projects", project);
 export const deleteProject = (id: string) =>
   call<void>("DELETE", `/projects/${encodeURIComponent(id)}`);
+
+const reviewPath = (brief: HeldBrief) =>
+  `/reviews/${brief.workspace_id}/${brief.id}`;
+export const getReviews = () => call<HeldBrief[]>("GET", "/reviews");
+export const decideBrief = (
+  brief: HeldBrief,
+  decision: "approve" | "hold" | "skip",
+) => call<void>("PUT", reviewPath(brief), { decision });
+export const changeItem = (
+  brief: HeldBrief,
+  itemId: string,
+  change: ItemChange,
+) => call<void>("PUT", `${reviewPath(brief)}/items/${itemId}`, change);
+export const dropItem = (brief: HeldBrief, itemId: string) =>
+  call<void>("DELETE", `${reviewPath(brief)}/items/${itemId}`);
+
+// Links in emails work without signing in: the key in the link says whose email it was.
+export const getRatedItem = (key: string, itemId: string) =>
+  send<{ title: string; rating: Rating | null }>(
+    "POST",
+    "/email/item",
+    { key, item_id: itemId },
+    {},
+  );
+export const rateFromEmail = (key: string, itemId: string, rating: Rating) =>
+  send<void>("POST", "/email/rate", { key, item_id: itemId, rating }, {});
+export const switchEmailsFromEmail = (key: string, on: boolean) =>
+  send<{ status: EmailStatus }>("POST", "/email/switch", { key, on }, {});

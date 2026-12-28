@@ -50,7 +50,7 @@ make smoke                       # start the whole stack, test it, remove it
 Tests create and drop their own databases, so they leave your local data alone. If PostgreSQL is not at
 the address above, set `TEST_DATABASE_URL`.
 
-To fill your local database with invented sources, events and two finished briefs:
+To fill your local database with invented sources, events and briefs:
 
 ```sh
 docker compose exec api python -m signalmind.sample_data
@@ -62,6 +62,10 @@ A job that fails is tried again, and after its last try it goes on the dead-job 
 docker compose exec worker python -m signalmind.jobs dead       # what failed, and why
 docker compose exec worker python -m signalmind.jobs retry 42   # try job 42 again
 ```
+
+To try the review page, put `REVIEWER_EMAIL=you@example.com` in `.env`, start again, load the sample
+data and open <http://localhost:3000/review>. Two sample briefs wait there for tomorrow morning. The
+emails arrive at the Emails address above. [docs/email.md](docs/email.md) says how it works.
 
 To add a migration:
 
@@ -78,6 +82,6 @@ uv run --env-file ../.env alembic upgrade head
 | `backend/src/signalmind/` | One Python package with a folder per module, plus `api` for HTTP    |
 | `backend/migrations/`     | Database migrations                                                 |
 | `web/`                    | The Next.js app, exported as plain files                            |
-| `docs/`                   | [Decisions](docs/decisions.md), [sign-in](docs/sign-in.md) and the [source rights table](docs/source-rights.md) |
+| `docs/`                   | [Decisions](docs/decisions.md), [sign-in](docs/sign-in.md), [email](docs/email.md) and the [source rights table](docs/source-rights.md) |
 
 [CLAUDE.md](CLAUDE.md) has the rules that every change follows.

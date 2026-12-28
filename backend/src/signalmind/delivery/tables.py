@@ -33,5 +33,10 @@ class Delivery(PrivateRecord):
     status: Mapped[DeliveryStatus] = mapped_column(Text, server_default=text("'pending'"))
     provider_message_id: Mapped[str | None] = mapped_column(unique=True)
     failure_reason: Mapped[str | None]
+    # Goes into the links of this email. It proves that whoever follows one got the email, and
+    # lets them rate its items and switch emails off and on, and nothing else.
+    link_secret: Mapped[str] = mapped_column(
+        server_default=text("replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')")
+    )
     sent_at: Mapped[datetime | None]
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

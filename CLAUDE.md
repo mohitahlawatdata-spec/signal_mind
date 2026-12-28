@@ -20,6 +20,9 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
 - HTTP: a module defines an `APIRouter`, included in `api/app.py`.
 - A route that needs a person takes `SignedIn` or `OwnWorkspace` from `signalmind.accounts`, and is
   listed in `ROUTES` in `tests/test_sign_in.py`.
+- A route that reaches other people's briefs takes `Reviewer`. A route for a link in an email checks
+  its `LinkKey`, changes nothing on GET, and is listed in `OPEN` there with a test of its own.
+- Email goes out only through `delivery`: `open_mailer`, with a key that is the same on every try.
 - Jobs: a module defines a `procrastinate.Blueprint` called `blueprint` in `tasks.py`, and its name goes
   in `MODULES_WITH_JOBS` in `jobs/app.py`. Enqueue a job by name, as `tests/test_jobs.py` does. A task
   takes its settings and database from `resources(context)`, wraps its work in `recorded_run`, and

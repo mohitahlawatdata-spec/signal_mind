@@ -40,6 +40,8 @@ export function resetWorld() {
 
 export const NEW_ACCOUNT: Account = {
   email: "asha@example.com",
+  email_status: "ok",
+  reviewer: false,
   onboarded: false,
   job_role: null,
   skill_level: "intermediate",

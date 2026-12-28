@@ -32,8 +32,13 @@ body {
 
 h1,
 h2,
+h3,
 p,
 ul,
+ol,
+dl,
+dd,
+blockquote,
 fieldset {
   margin: 0;
   padding: 0;
@@ -44,6 +49,11 @@ h1 {
   line-height: 1.15;
   letter-spacing: -0.02em;
   text-wrap: balance;
+}
+
+h3 {
+  font-size: 1rem;
+  line-height: 1.35;
 }
 
 h2 {
@@ -201,6 +211,11 @@ progress::-moz-progress-bar {
   text-decoration: none;
 }
 
+/* The reviewer has more pages than fit at the usual size. */
+.shell nav ul:has(:nth-child(6)) a {
+  font-size: 0.8125rem;
+}
+
 .shell nav a:hover {
   color: var(--ink);
 }
@@ -256,7 +271,8 @@ progress::-moz-progress-bar {
     padding: 0 1rem;
   }
 
-  .shell nav a {
+  .shell nav a,
+  .shell nav ul:has(:nth-child(6)) a {
     justify-content: flex-start;
     height: 2.75rem;
     padding: 0 0.75rem;
@@ -547,4 +563,91 @@ textarea {
   max-width: 24rem;
   height: auto;
   margin: 1.25rem 0;
+}
+
+.answer {
+  margin: 1rem 0;
+}
+
+/* A brief that waits for review */
+.held > ol {
+  list-style: none;
+}
+
+.held > ol > li {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.held li > p {
+  margin-top: 0.375rem;
+}
+
+.held h2,
+.held h3 {
+  overflow-wrap: anywhere;
+}
+
+.held dl {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0.875rem 0;
+}
+
+.held dt {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+
+.held dd {
+  max-width: 62ch;
+  overflow-wrap: anywhere;
+}
+
+.held dd a {
+  display: block;
+  padding: 0.25rem 0;
+}
+
+.held details {
+  margin-bottom: 0.875rem;
+}
+
+.held summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.held details ul {
+  display: grid;
+  gap: 0.875rem;
+  list-style: none;
+}
+
+.held blockquote {
+  margin-top: 0.375rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--line);
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+
+.held cite {
+  color: var(--ink);
+  font-style: normal;
+}
+
+.held form {
+  margin-top: 0;
+}
+
+@media (min-width: 40rem) {
+  .held dl > div {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
 }

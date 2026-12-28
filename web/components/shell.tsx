@@ -15,6 +15,8 @@ const PAGES = [
   { href: "/settings", label: "Settings" },
 ];
 
+const REVIEW = { href: "/review", label: "Review" };
+
 /** Navigation around every page of a person who has finished onboarding. */
 export function Shell({ children }: { children: ReactNode }) {
   const { account } = useSession();
@@ -44,16 +46,19 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <nav aria-label="Main">
         <ul>
-          {PAGES.map(({ href, label }) => {
-            const inside = href === "/" ? path === "/" : path.startsWith(href);
-            return (
-              <li key={href}>
-                <Link href={href} aria-current={inside ? "page" : undefined}>
-                  {label}
-                </Link>
-              </li>
-            );
-          })}
+          {(account.reviewer ? [...PAGES, REVIEW] : PAGES).map(
+            ({ href, label }) => {
+              const inside =
+                href === "/" ? path === "/" : path.startsWith(href);
+              return (
+                <li key={href}>
+                  <Link href={href} aria-current={inside ? "page" : undefined}>
+                    {label}
+                  </Link>
+                </li>
+              );
+            },
+          )}
         </ul>
       </nav>
       <main id="content" tabIndex={-1}>
