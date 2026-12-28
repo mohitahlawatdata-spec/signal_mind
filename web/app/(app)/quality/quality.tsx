@@ -6,6 +6,7 @@ import { getWeeks } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 
 import { Claims } from "./claims";
+import { Gates } from "./gates";
 import { Weeks } from "./weeks";
 
 export function Quality() {
@@ -28,6 +29,12 @@ function Report() {
       <p className="lead">
         How good the briefs are, in totals for all readers.
       </p>
+      <section aria-labelledby="gates">
+        <h2 id="gates">Is it good enough?</h2>
+        <Show state={report} what="the targets" retry={reload}>
+          {({ gates }) => <Gates gates={gates} />}
+        </Show>
+      </section>
       <section aria-labelledby="weeks">
         <h2 id="weeks">Week by week</h2>
         <Show state={report} what="the weekly report" retry={reload}>

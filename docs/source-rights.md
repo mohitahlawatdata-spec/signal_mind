@@ -40,7 +40,7 @@ feed or repository that a user adds still waits for one.
 - Its rules limit combining data across channels and with other data. So videos are a separate list:
   never merged with other sources, ranked or read by a model. The database refuses a video in an event
   or a claim.
-- Pages and emails that show videos must say that they come from YouTube, and link to
+- Pages and emails that show videos, and our privacy page and terms, must say that they come from YouTube, and link to
   [YouTube's terms](https://www.youtube.com/t/terms) and
   [Google's privacy policy](https://policies.google.com/privacy).
 

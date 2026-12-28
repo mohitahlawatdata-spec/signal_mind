@@ -28,6 +28,14 @@ services:
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
+      # The pages start with small scripts of their own, so 'unsafe-inline' is needed. Nothing may be
+      # loaded from elsewhere, and calls go only to encrypted addresses: the API and Supabase.
+      - path: /*
+        name: Content-Security-Policy
+        value: >-
+          default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
+          img-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'none';
+          form-action 'self'; frame-ancestors 'none'
       - path: /* # Staging should not appear in search results.
         name: X-Robots-Tag
         value: noindex

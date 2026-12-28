@@ -142,7 +142,18 @@ export type Week = {
   cost_per_reader_usd: string | null;
 };
 
+/** One of the five targets that decide whether the pilot is good enough. */
+export type Gate = {
+  key: "relevance" | "duplicates" | "claims" | "retention" | "on_time";
+  target: number;
+  /** One result, or one for each of the last two full weeks, newest first. */
+  results: Share[];
+  state: "met" | "missed" | "not_measured";
+  wrong_merges: number | null;
+};
+
 export type QualityReport = {
+  gates: Gate[];
   /** Newest first. The first is the current week. */
   weeks: Week[];
   claims: {
@@ -245,6 +256,11 @@ export const changeAccount = (change: Partial<Settings>) =>
   call<Account>("PATCH", "/account", change);
 export const finishOnboarding = () =>
   call<Account>("POST", "/account/finish-onboarding");
+
+export const exportAccount = () => call<unknown>("GET", "/account/export");
+/** Cannot be undone. The API refuses unless `email` is the account's own address. */
+export const deleteAccount = (email: string) =>
+  call<void>("DELETE", "/account", { email });
 
 export const switchEmails = (on: boolean) =>
   call<Account>("PUT", "/account/emails", { on });
@@ -449,6 +465,8 @@ export const searchEvents = (query: string, page: number) =>
 /** Tells the API that the event's new project matches have been seen. */
 export const markOpened = (eventId: string) =>
   call<void>("POST", `/events/${eventId}/opened`);
+/** Notes that they opened something today, and not what. */
+export const recordVisit = () => call<void>("PUT", "/visits/today");
 export const rateEvent = (
   eventId: string,
   rating: Rating | null,

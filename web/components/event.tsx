@@ -9,6 +9,7 @@ import {
   type Decision,
   decideMatch,
   markOpened,
+  recordVisit,
   type Match,
   type MatchStatus,
   rateEvent,
@@ -210,6 +211,13 @@ export function DecisionSelect({
       )}
     </div>
   );
+}
+
+/** For a page that shows a brief or an event. Whether people come back is one of our targets. */
+export function useVisit() {
+  useEffect(() => {
+    recordVisit().catch(() => {}); // Not worth a message
+  }, []);
 }
 
 /** What an event may mean for each of this person's projects. */

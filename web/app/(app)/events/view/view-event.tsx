@@ -10,6 +10,7 @@ import {
   Outbound,
   Reactions,
   useReaction,
+  useVisit,
 } from "@/components/event";
 import { useSession } from "@/components/session";
 import { Show } from "@/components/states";
@@ -39,6 +40,7 @@ function OneEvent({ id }: { id: string }) {
 }
 
 function Details({ event }: { event: EventDetails }) {
+  useVisit();
   const { account } = useSession();
   const reaction = useReaction(event, event.brief_item_id);
   return (

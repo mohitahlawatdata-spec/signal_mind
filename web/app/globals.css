@@ -308,6 +308,47 @@ section > p,
   border-top: 1px solid var(--line);
 }
 
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+.legal-links a {
+  padding: 0.5rem 0;
+  color: var(--quiet);
+}
+
+.legal {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.legal header a {
+  text-decoration: none;
+}
+
+.legal .note {
+  margin: 1.5rem 0;
+}
+
+.legal h2 {
+  margin: 2rem 0 0.5rem;
+}
+
+.legal main ul {
+  display: grid;
+  gap: 0.625rem;
+  max-width: 62ch;
+  margin-bottom: 1rem;
+  padding-left: 1.25rem;
+}
+
 /* Forms */
 form {
   display: grid;

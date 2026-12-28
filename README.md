@@ -84,6 +84,8 @@ real runs, in `backend/quality_results`. The reviewer's Quality page has the cla
 weekly report from live use. The labels and their limits are
 [described beside them](backend/src/signalmind/quality/labelled/README.md).
 
+To rehearse restoring a backup, with the stack running: `./scripts/restore_drill.sh`.
+
 To add a migration:
 
 ```sh
@@ -100,6 +102,6 @@ uv run --env-file ../.env alembic upgrade head
 | `backend/migrations/`     | Database migrations                                                 |
 | `web/`                    | The Next.js app, exported as plain files                            |
 | `render.yaml`             | The staging site, deployed on every merge to `main`                 |
-| `docs/`                   | [Decisions](docs/decisions.md), [sign-in](docs/sign-in.md), [email](docs/email.md), [staging setup](docs/staging.md) and the [source rights table](docs/source-rights.md) |
+| `docs/`                   | [Decisions](docs/decisions.md), [sign-in](docs/sign-in.md), [email](docs/email.md), [staging setup](docs/staging.md), [alerts](docs/alerts.md), [restoring a backup](docs/restore.md), [personal data](docs/privacy.md), [the legal pages](docs/legal.md), [the security review](docs/security-review.md), [what is left before launch](docs/launch.md) and the [source rights table](docs/source-rights.md) |
 
 [CLAUDE.md](CLAUDE.md) has the rules that every change follows.

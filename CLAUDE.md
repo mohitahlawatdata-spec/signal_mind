@@ -12,7 +12,7 @@ Commands and layout are in `README.md`. Reasons for the main choices are in `doc
 ## Modules
 
 Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says what it owns:
-`sources`, `events`, `briefs`, `delivery`, `accounts`, `llm`, `jobs`, `quality`.
+`sources`, `events`, `briefs`, `delivery`, `accounts`, `llm`, `jobs`, `quality`, `privacy`, `alarms`.
 
 - A change stays in its own module and adds its own migration. If it touches another module's tables
   or public functions, say so in the pull request.
@@ -31,6 +31,7 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   after checking its terms, with a row in `docs/source-rights.md`.
 - Settings: add a typed field to `settings.py` and a line to `.env.example`. If a deploy cannot start
   without it, add it to each service that needs it in `render.yaml`. A secret gets a row in `docs/staging.md`.
+- A new kind of alert gets a guide in `docs/alerts.md`.
 - Log at ERROR only what a person should be emailed about; `alerts.py` sends it. Otherwise use WARNING.
 - The web app calls the API only through `web/lib/api.ts`, and never the database.
 - A web page for signed-in people goes in `web/app/(app)/`, which adds the navigation. Use the
@@ -56,6 +57,9 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   Add a row for each sample person in `sample_data.py`; `tests/test_isolation.py` then covers it.
 - Tables are described in each module's `tables.py`. A new module's tables also go in
   `signalmind/tables.py`. `alembic revision --autogenerate` drafts a migration, without security.
+- Deleting an account must leave nothing: what is not in a table with a `workspace_id` goes in the
+  `delete_account` function. Keep private text out of a job's arguments.
+- A new use of personal data, or a new service that gets some, also changes the privacy page.
 - Anything that touches private data has a test that another workspace cannot read, change or delete it.
 
 ## Model calls

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { Brand } from "@/components/brand";
+import { LegalLinks } from "@/components/legal-links";
 
 import { SignIn } from "./sign-in";
 
@@ -11,6 +12,7 @@ export default function SignInPage() {
     <main className="alone">
       <Brand />
       <SignIn />
+      <LegalLinks />
     </main>
   );
 }

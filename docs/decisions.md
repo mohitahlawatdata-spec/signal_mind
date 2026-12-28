@@ -66,3 +66,10 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Render restarts the API on `/health/live`, and the uptime check watches `/health` | A stopped worker or database should raise an alert, not restart the API. |
 | 2026-12-28 | Sentry for error alerts and the uptime check, without error messages | One free account does both. An error's message can quote private data. |
 | 2026-12-28 | No named prepared statements | A pooler can hand over a connection on which those names are taken. |
+| 2026-12-28 | An account is deleted at once by one database function, with its invite, queued jobs, private feed addresses and sign-in record | Several steps could stop half-way. Without the invite, a sign-in token that is still valid cannot make the account again. |
+| 2026-12-28 | The export finds the private tables from their definitions | A table added later is included without anyone having to remember it. |
+| 2026-12-28 | We store on which days someone opened something, and not what | "Do people come back" is one of the five targets. It needs no more than this. |
+| 2026-12-28 | Each kind of problem raises at most one alert a day, for as long as it lasts | Sentry alone would email once and then stay silent. |
+| 2026-12-28 | The API measures the queue's delay, not the worker | A stuck worker cannot report that it is stuck. |
+| 2026-12-28 | YouTube channels are polled only while someone follows them, and user-added sources that nobody follows are deleted | They cost quota, and an address that someone typed can be private. |
+| 2026-12-28 | The legal pages say that they are drafts until a lawyer has approved them | Nobody should mistake our words for checked ones. |

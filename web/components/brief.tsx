@@ -12,6 +12,7 @@ import {
   Reactions,
   SourceNames,
   useReaction,
+  useVisit,
 } from "./event";
 
 export const countChanges = (count: number) =>
@@ -21,6 +22,7 @@ export const countChanges = (count: number) =>
 
 /** Everything in one brief: the changes in order, then the videos. */
 export function BriefContents({ brief }: { brief: Brief }) {
+  useVisit();
   return (
     <>
       {brief.entries.map((entry) => (
@@ -141,6 +143,10 @@ function Videos({ videos }: { videos: Video[] }) {
       <p className="quiet">
         <Outbound url="https://www.youtube.com/t/terms">
           YouTube’s Terms of Service
+        </Outbound>{" "}
+        ·{" "}
+        <Outbound url="https://policies.google.com/privacy">
+          Google’s privacy policy
         </Outbound>
       </p>
     </section>

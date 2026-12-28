@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   type FormEvent,
@@ -104,6 +105,10 @@ function EnterEmail({ onSent }: { onSent: (email: string) => void }) {
             />
           )}
         </Field>
+        <p className="quiet">
+          By signing in you accept our <Link href="/terms">terms</Link> and{" "}
+          <Link href="/privacy">privacy page</Link>.
+        </p>
         <Submit label="Email me a link" busy={busy} error={error} />
       </form>
     </>

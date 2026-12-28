@@ -84,6 +84,8 @@ Render asks for keys only the first time. When a pull request says that it needs
 | `RESEND_API_KEY`        | [email.md](email.md)                                  | Worker          | No briefs are built or sent |
 | `RESEND_WEBHOOK_SECRET` | [email.md](email.md)                                  | API             | Bounces and complaints go unnoticed |
 
+[legal.md](legal.md) says when to add `NEXT_PUBLIC_OPERATOR` and `NEXT_PUBLIC_CONTACT_EMAIL` to the web site.
+
 Two settings are not secrets but also wait until email is set up: `EMAIL_FROM` on the worker, and
 `REVIEWER_EMAIL` on the API and the worker. Add both before `RESEND_API_KEY`, or the worker does not start.
 
@@ -97,6 +99,7 @@ database, that is **Reset database password** in Supabase; the site is down unti
 | The web site says that SignalMind did not answer, or signalmind-web fails to build with `Set NEXT_PUBLIC_API_URL` | Render did not fill in the two addresses. On **signalmind-web**, set `NEXT_PUBLIC_API_URL` to the API's address. On **signalmind-api**, set `WEB_ORIGIN` to the web site's address. No `/` at the end of either. Choose **Save, rebuild, and deploy** for both. |
 | `/health` says `"database":"unreachable"` | Check `DATABASE_URL` on the API. Then open the project in Supabase: a free project pauses after a week without use, and has a button to restore it. |
 | `/health` says `"worker":"stopped"` | Open **signalmind-worker** in Render and read **Logs**. **Manual Deploy > Restart service** starts it again. |
+| `/health` says `"queue":"late"`, or another alert arrived | See [alerts.md](alerts.md). |
 | A merge did not go live | Open the service's **Deploys**. A failed step stops the deploy and the previous version keeps running. Send us the lines around the error. |
 | You need to undo a merge | Open the service's **Deploys** and click **Rollback** next to the last good one. The database is not rolled back. Render then stops deploying merges to that service until you turn automatic deploys on again in **Settings**. |
 
@@ -106,7 +109,7 @@ database, that is **Reset database password** in Supabase; the site is down unti
   reaches `main` and the checks pass, so a change to `docs/` alone deploys nothing.
 - The API and the worker each bring the database up to date first. If that fails, neither new version
   starts. The web site deploys separately.
-- `/health` reports the database, the worker and the running commit. The worker counts as stopped after
+- `/health` reports the database, the worker, the queue and the running commit. The worker counts as stopped after
   60 seconds of silence. `/health/live` only says that the API answers, and Render uses it to decide on a restart.
 - Alerts hold the type of an error and the lines of code, without the error's own message, which can quote
   private data. The full message is in Render's **Logs**.

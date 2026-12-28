@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 
 import AppLayout from "@/app/(app)/layout";
 import QualityPage from "@/app/(app)/quality/page";
-import type { ClaimSample, QualityReport, Week } from "@/lib/api";
+import type { ClaimSample, Gate, QualityReport, Week } from "@/lib/api";
 
 import { READY_ACCOUNT, refuse, stubApi } from "./world";
 
@@ -19,7 +19,37 @@ const WEEK: Week = {
   model_cost_usd: "3.100000",
   cost_per_reader_usd: "0.775",
 };
+const gate = (key: Gate["key"], target: number): Gate => ({
+  key,
+  target,
+  results: [],
+  state: "not_measured",
+  wrong_merges: null,
+});
 const REPORT: QualityReport = {
+  gates: [
+    {
+      ...gate("relevance", 0.8),
+      results: [{ count: 90, out_of: 100 }],
+      state: "met",
+    },
+    {
+      ...gate("duplicates", 0.7),
+      results: [{ count: 60, out_of: 105 }],
+      state: "missed",
+      wrong_merges: 2,
+    },
+    gate("claims", 0.95),
+    gate("retention", 0.5),
+    {
+      ...gate("on_time", 0.95),
+      results: [
+        { count: 19, out_of: 20 },
+        { count: 9, out_of: 10 },
+      ],
+      state: "missed",
+    },
+  ],
   weeks: [
     {
       ...WEEK,
@@ -91,6 +121,23 @@ test("the weekly report shows each share with its counts", async () => {
       .map((header) => header.textContent)
       .filter(Boolean),
   ).toEqual(["11 Jan" + "so far", "4 Jan"]);
+});
+
+test("each target says where it stands, and what was not measured", async () => {
+  stubApi({
+    "GET /account": () => REVIEWER,
+    "GET /quality/weeks": () => REPORT,
+    "GET /quality/claims": () => null,
+  });
+  openQuality();
+  await screen.findByText(/1 of 5 targets are met/);
+  const item = (name: string) =>
+    within(screen.getByRole("heading", { name }).closest("li") as HTMLElement);
+  item("Relevant news").getByText("Met");
+  item("Repeats merged").getByText(/57% \(60 of 105\).*by mistake: 2/);
+  item("Claims backed by a source").getByText("Not measured yet");
+  item("Claims backed by a source").getByText(/No results/);
+  item("Briefs on time").getByText(/95%.*and the week before 90%/);
 });
 
 test("claims are checked one after another", async () => {
