@@ -9,7 +9,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from signalmind.db import Record, one_of
 
-CallOutcome = Literal["ok", "refused", "bad_format", "cut_off", "timed_out", "failed"]
+# "pending" is a call whose result is not known yet, counted at its highest possible cost.
+CallOutcome = Literal["pending", "ok", "refused", "bad_format", "cut_off", "timed_out", "failed"]
 
 
 class UsageRecord(Record):
@@ -40,6 +41,9 @@ class UsageRecord(Record):
     prompt_version: Mapped[str]
     outcome: Mapped[CallOutcome] = mapped_column(Text)
     batch: Mapped[bool] = mapped_column(server_default=text("false"))
+    # The provider's ID for the batch, and the caller's key for this call in it
+    batch_id: Mapped[str | None] = mapped_column(index=True)
+    batch_key: Mapped[str | None]
     input_tokens: Mapped[int]
     output_tokens: Mapped[int]
     cache_read_tokens: Mapped[int] = mapped_column(server_default=text("0"))

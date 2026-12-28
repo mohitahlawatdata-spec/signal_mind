@@ -1,0 +1,70 @@
+{
+  "sources": [
+    {"name": "Relay SDK", "kind": "github_releases", "url": "https://github.com/relay-example/sdk", "may_store": "full_text"},
+    {"name": "Lark Runtime", "kind": "github_releases", "url": "https://github.com/northwind-example/runtime", "may_store": "full_text"},
+    {"name": "Northwind Labs", "kind": "feed", "url": "https://northwind.example/feed", "may_store": "full_text"},
+    {"name": "The Model Review", "kind": "feed", "url": "https://review.example/feed", "may_store": "full_text"},
+    {"name": "Link Digest", "kind": "feed", "url": "https://digest.example/feed", "may_store": "summary_only"},
+    {"name": "Sample papers", "kind": "arxiv", "url": "https://papers.example/inference", "may_store": "summary_only"},
+    {"name": "Build With Dee", "kind": "youtube", "url": "https://video.example/@dee", "may_store": "metadata_only"}
+  ],
+  "items": [
+    {"days_ago": 6.8, "event": "relay 2.4.0", "source": "Relay SDK", "id": "240", "url": "https://github.com/relay-example/sdk/releases/tag/v2.4.0", "title": "Relay SDK v2.4.0", "names": ["Relay SDK"],
+     "text": "## What's new\n- Adds streaming tool results.\n- Drops support for Python 3.9."},
+    {"days_ago": 6.1, "event": "lark-4", "source": "Northwind Labs", "id": "lark-4", "url": "https://northwind.example/lark-4?utm_source=rss", "title": "Introducing Lark 4", "names": ["Lark 4", "Northwind Labs"],
+     "text": "Lark 4 is available today. It costs 40% less per token than Lark 3. In our tests it matches Lark 3 on every benchmark we track. Lark 3 will be switched off on 1 June 2027."},
+    {"days_ago": 6.0, "event": "lark-4", "source": "Link Digest", "id": "91", "url": "https://northwind.example/lark-4", "title": "Introducing Lark 4", "names": ["Lark 4"],
+     "text": "Northwind has a new model out, and it is cheaper than the last one."},
+    {"days_ago": 5.2, "event": "relay 2.4.1", "source": "Relay SDK", "id": "241", "url": "https://github.com/relay-example/sdk/releases/tag/v2.4.1", "title": "Relay SDK v2.4.1", "names": ["Relay SDK"],
+     "text": "Fixes a bug that wrote access tokens to debug logs.\nVersions 2.0 to 2.4.0 are affected. Upgrade and rotate your tokens."},
+    {"days_ago": 4.9, "event": "lark-4", "source": "The Model Review", "id": "lark-4-tested", "url": "https://review.example/lark-4-tested", "title": "Lark 4, tested", "names": ["Lark 4", "Lark 3"],
+     "text": "We ran 1,200 prompts through Lark 4. The bill was 38% lower than with Lark 3. It scored below Lark 3 on long documents, by four points."},
+    {"days_ago": 4.0, "event": "cache paper", "source": "Sample papers", "id": "2612.01234", "url": "https://papers.example/abs/2612.01234", "title": "Sharing prompt openings across requests", "names": [],
+     "text": "We reuse work across requests that start with the same text. On our test workload the median response time falls by 31%."},
+    {"days_ago": 3.5, "event": "runtime 0.9.0", "source": "Lark Runtime", "id": "90", "url": "https://github.com/northwind-example/runtime/releases/tag/v0.9.0", "title": "Lark Runtime v0.9.0", "names": ["Lark Runtime", "Lark 4"],
+     "text": "Runs Lark 4 on a single GPU with 24 GB of memory."},
+    {"days_ago": 3.0, "event": "runtime 0.9.1", "source": "Lark Runtime", "id": "91", "url": "https://github.com/northwind-example/runtime/releases/tag/v0.9.1", "title": "Lark Runtime v0.9.1", "names": ["Lark Runtime"],
+     "text": null},
+    {"days_ago": 2.6, "event": null, "source": "The Model Review", "id": "hiring", "url": "https://review.example/hiring", "title": "We are hiring an office manager", "names": [],
+     "text": "Join our friendly team."},
+    {"days_ago": 2.2, "event": "price rise", "source": "Northwind Labs", "id": "prices", "url": "https://northwind.example/prices", "title": "A change to Lark 4 prices", "names": ["Lark 4", "Northwind Labs"],
+     "text": "From 1 February 2027, cached input for Lark 4 will cost twice as much. Other prices stay the same."},
+    {"days_ago": 1.0, "event": "youtube", "source": "Build With Dee", "id": "dee", "url": "https://video.example/dee", "title": "I rebuilt my app on Lark 4", "names": ["Lark 4"],
+     "text": null}
+  ],
+  "events": {
+    "relay 2.4.0": {
+      "title": "Relay SDK 2.4.0 streams tool results", "what_changed": "Relay SDK 2.4.0 adds streaming tool results and drops Python 3.9.", "change_type": "release", "topics": ["agents"],
+      "claims": [
+        {"statement": "Relay SDK v2.4.0 drops support for Python 3.9.", "quotes": [["Drops support for Python 3.9.", "supports"]]},
+        {"statement": "Relay SDK v2.4.0 adds streaming tool results.", "quotes": [["Adds streaming tool results.", "supports"]]}
+      ]},
+    "relay 2.4.1": {
+      "title": "Relay SDK 2.4.1 stops writing tokens to logs", "what_changed": "Versions 2.0 to 2.4.0 could write access tokens to debug logs.", "change_type": "security", "topics": ["agents", "security"],
+      "claims": [
+        {"statement": "Relay SDK 2.0 to 2.4.0 could write access tokens to debug logs.", "quotes": [["wrote access tokens to debug logs. Versions 2.0 to 2.4.0 are affected", "supports"]]},
+        {"statement": "The bug exposed 9,000 customers of Relay SDK.", "quotes": [["More than 9,000 customers were exposed", "supports"]]}
+      ]},
+    "lark-4": {
+      "title": "Northwind releases Lark 4 at a lower price", "what_changed": "Lark 4 replaces Lark 3 and costs less per token.", "change_type": "release", "topics": ["models", "inference"],
+      "claims": [
+        {"statement": "Lark 4 costs less per token than Lark 3.", "basis": "independent_evidence", "quotes": [["It costs 40% less per token than Lark 3.", "supports"], ["The bill was 38% lower than with Lark 3.", "supports"]]},
+        {"statement": "Lark 4 matches Lark 3 on quality.", "quotes": [["it matches Lark 3 on every benchmark we track", "supports"], ["It scored below Lark 3 on long documents", "contradicts"]]}
+      ]},
+    "cache paper": {
+      "title": "Paper: reusing shared prompt openings cuts response time", "what_changed": "The authors report a 31% lower median response time.", "change_type": "research", "topics": ["inference"],
+      "claims": [{"statement": "Median response time fell by 31% in the authors' test.", "basis": "independent_evidence", "quotes": [["the median response time falls by 31%", "supports"]]}]},
+    "runtime 0.9.0": {
+      "title": "Lark Runtime 0.9.0 runs Lark 4 on one GPU", "what_changed": "Lark Runtime can run Lark 4 on a single GPU with 24 GB of memory.", "change_type": "release", "topics": ["inference"],
+      "claims": [{"statement": "Lark Runtime v0.9.0 runs Lark 4 on a single GPU with 24 GB of memory.", "quotes": [["Runs Lark 4 on a single GPU with 24 GB of memory.", "supports"]]}]},
+    "runtime 0.9.1": {
+      "title": "Lark Runtime 0.9.1 is out", "what_changed": "Lark Runtime v0.9.1 was released.", "change_type": "release", "topics": ["inference"],
+      "claims": [
+        {"statement": "Lark Runtime v0.9.1 was released.", "quotes": [["Lark Runtime v0.9.1", "supports"]]},
+        {"statement": "Lark Runtime v0.9.1 fixes memory leaks.", "quotes": [["Fixes several memory leaks", "supports"]]}
+      ]},
+    "price rise": {
+      "title": "Cached input for Lark 4 will cost twice as much", "what_changed": "The price of cached input for Lark 4 doubles on 1 February 2027.", "change_type": "pricing", "topics": ["inference"],
+      "claims": [{"statement": "Cached input for Lark 4 will cost twice as much from 1 February 2027.", "certainty": "planned", "quotes": [["From 1 February 2027, cached input for Lark 4 will cost twice as much.", "supports"]]}]}
+  }
+}

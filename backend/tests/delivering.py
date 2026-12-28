@@ -91,9 +91,7 @@ class Post:
                 setattr(found, name, value)
         return workspace_id
 
-    async def compose(
-        self, _engine: AsyncEngine, _workspace: UUID, _member: UUID, **_: Any
-    ) -> list[BriefItem]:
+    async def compose(self, *_: Any, **__: Any) -> list[BriefItem]:
         return [story(title) for title in self.titles]
 
     async def tick(self) -> None:

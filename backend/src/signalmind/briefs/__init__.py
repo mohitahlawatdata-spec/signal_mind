@@ -1,4 +1,12 @@
-"""What a user is shown: ranking, project matches and composed briefs."""
+"""What a user is shown: ranking, project matches and composed briefs.
+
+`compose_brief` chooses the items of one member's next brief, and `delivery` calls it:
+
+- `ranking` scores an event for a member, with weights from the settings.
+- `components` finds the parts of a project that an event names, without a model.
+- `matching` asks the small model what an event means for the member's projects.
+- `compose` reads, chooses and words the items, and saves the project matches.
+"""
 
 from signalmind.briefs.compose import compose_brief
 from signalmind.briefs.feedback import clear_rating, rate_event
