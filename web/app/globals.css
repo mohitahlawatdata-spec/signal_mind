@@ -644,6 +644,76 @@ textarea {
   margin-top: 0;
 }
 
+/* The quality page */
+.wide {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  min-width: 5.5rem;
+  padding: 0.625rem 0.75rem 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th[scope="row"] {
+  min-width: 11rem;
+}
+
+th small,
+td small {
+  display: block;
+}
+
+.claim {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.claim ul {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+}
+
+.claim + .actions {
+  margin-top: 1.5rem;
+}
+
+.claim blockquote {
+  max-width: 62ch;
+  margin-bottom: 0.5rem;
+  padding-left: 0.875rem;
+  border-left: 3px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.claim fieldset {
+  border: 0;
+}
+
+.claim .actions {
+  margin-top: 0;
+}
+
+.button[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--chosen);
+}
+
 @media (min-width: 40rem) {
   .held dl > div {
     display: grid;

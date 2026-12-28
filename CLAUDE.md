@@ -12,7 +12,7 @@ Commands and layout are in `README.md`. Reasons for the main choices are in `doc
 ## Modules
 
 Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says what it owns:
-`sources`, `events`, `briefs`, `delivery`, `accounts`, `llm`, `jobs`.
+`sources`, `events`, `briefs`, `delivery`, `accounts`, `llm`, `jobs`, `quality`.
 
 - A change stays in its own module and adds its own migration. If it touches another module's tables
   or public functions, say so in the pull request.
@@ -74,6 +74,14 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
 - A sentence that a model wrote for a brief is not backed by quotes. It passes `_usable` in
   `briefs/matching.py` first, and a project match always says what is uncertain.
 - Someone's project or profile goes only into a `ranking` call, in `private`.
+
+## Quality
+
+- After changing a prompt, a model, a `RANK_` setting or how items are merged, run `make quality`. Say in the
+  pull request what changed, or that only a rehearsal was possible.
+- A rehearsal never prints or saves a quality score. Never quote its numbers as quality.
+- The labelled set holds only texts with an open licence, listed in its README, and nothing about real readers.
+- The weekly report returns totals only: no names, addresses or texts from a workspace.
 
 ## Tests
 

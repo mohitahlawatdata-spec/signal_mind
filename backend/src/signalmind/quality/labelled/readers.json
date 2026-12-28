@@ -1,0 +1,41 @@
+[
+  {
+    "key": "inference",
+    "about": "Reads scanned insurance claims on its own GPUs",
+    "job_role": "Machine learning engineer",
+    "topics": ["inference", "documents", "models"],
+    "project": {
+      "name": "Claims reader",
+      "goal": "Read scanned insurance claims on our own GPUs and pull out the fields for a human to check.",
+      "constraints": "Claims may not leave our servers.",
+      "environment": "Two GPU servers behind a private network. Staff upload scans as PDF and TIFF files.",
+      "components": [["vLLM", "0.29"], ["Docling", "2.119"], ["Pillow", "12.2"]]
+    }
+  },
+  {
+    "key": "agents",
+    "about": "Runs an agent that reads its customers' web pages",
+    "job_role": "Backend engineer",
+    "topics": ["agents", "security", "coding"],
+    "project": {
+      "name": "Support agent",
+      "goal": "An agent that answers customers' questions. It reads their own web pages with web_fetch and calls our tools over MCP.",
+      "constraints": "The pages it reads are not trusted.",
+      "environment": "Python services in containers, open to the internet.",
+      "components": [["Pydantic AI", "2.29"], ["Anthropic Python SDK", "1.11"], ["MCP Python SDK", "2.1"], ["FastMCP", "4.0"]]
+    }
+  },
+  {
+    "key": "data",
+    "about": "Answers questions about company data",
+    "job_role": "Data scientist",
+    "topics": ["data", "retrieval", "evaluation"],
+    "project": {
+      "name": "Ask the warehouse",
+      "goal": "Let analysts ask questions about sales data in plain words, and measure how often the answers are right.",
+      "constraints": null,
+      "environment": "Runs inside the company, for signed-in analysts.",
+      "components": [["DuckDB", "1.4"], ["OpenAI Python SDK", "3.25"], ["MLflow", "3.16"], ["LangGraph", null], ["Snowflake connector", null]]
+    }
+  }
+]

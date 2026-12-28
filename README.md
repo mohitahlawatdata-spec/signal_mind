@@ -67,6 +67,20 @@ To try the review page, put `REVIEWER_EMAIL=you@example.com` in `.env`, start ag
 data and open <http://localhost:3000/review>. Two sample briefs wait there for tomorrow morning. The
 emails arrive at the Emails address above. [docs/email.md](docs/email.md) says how it works.
 
+To measure quality on 326 labelled items:
+
+```sh
+make quality                    # a free rehearsal: proves that it works, and gives no quality scores
+make quality SPEND_UP_TO=25     # the real models, with ANTHROPIC_API_KEY in .env, for at most $25
+```
+
+The first real run takes an hour or more. We estimate that it costs about $15, and have not made one yet.
+Answers are kept in `backend/.model_answers`, so after you change a prompt or a `RANK_` setting, the next
+run pays only for the calls that this changes, and shows what it did to each score. Commit the results of
+real runs, in `backend/quality_results`. The reviewer's Quality page has the claims to check by hand and the
+weekly report from live use. The labels and their limits are
+[described beside them](backend/src/signalmind/quality/labelled/README.md).
+
 To add a migration:
 
 ```sh

@@ -49,3 +49,8 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Code lowers how sure a match is when the event does not name the component, and drops a release that the project already has | The model's judgement has no quotes behind it, so what can be checked is checked. |
 | 2026-12-28 | If no model can answer in time, a brief is made without one, with matches by name that say so | A plainer brief is better than none, and a reached spending cap could otherwise stop briefs for weeks. |
 | 2026-12-28 | At most two releases from one repository in a brief | A project that releases ten packages in a day must not push out everything else. |
+| 2026-12-28 | Quality is measured on real items with open licences, in a database of its own, by the code that serves readers | Invented news would be too easy, and a second pipeline would drift from the real one. |
+| 2026-12-28 | Without a model, `make quality` prints "not measured" in place of every quality score | A number that means nothing gets copied without its warning. |
+| 2026-12-28 | Reports up to 10 days apart can be one event. It was 7 | With 7 days, 35 of the 105 repeats in the labelled set could never merge. Two databases of advisories copy each other late, so for other news the gain may be smaller. |
+| 2026-12-28 | Still no pgvector | With every answer right, text search let all 105 labelled repeats merge, so finding similar items is not what holds merging back. A real run can still change this. |
+| 2026-12-28 | A claim that a person is unsure about counts as not supported | A reader would doubt it too. |

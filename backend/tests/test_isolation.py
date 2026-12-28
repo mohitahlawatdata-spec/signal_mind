@@ -41,7 +41,7 @@ PRIVATE = {
     if table.name == "workspace" or "workspace_id" in table.columns
 }
 # No workspace may read these at all.
-HIDDEN = {"invite"}
+HIDDEN = {"invite", "claim_check"}
 SHARED = {table.name for table in METADATA.sorted_tables} - set(PRIVATE) - HIDDEN
 
 
@@ -258,7 +258,9 @@ async def test_a_workspace_can_read_shared_content_but_not_write_it(loaded: Load
                 await session.execute(text(f"DELETE FROM signalmind.{table}"))
 
 
-async def test_a_workspace_cannot_see_or_change_the_invite_list(loaded: Loaded) -> None:
+async def test_a_workspace_cannot_see_or_change_the_invites_or_claim_checks(
+    loaded: Loaded,
+) -> None:
     async with system_session(loaded.engine) as system:
         await invite(system, "someone@example.com")
     for statement in (
@@ -266,6 +268,9 @@ async def test_a_workspace_cannot_see_or_change_the_invite_list(loaded: Loaded) 
         "INSERT INTO signalmind.invite (email) VALUES ('friend@example.com')",
         "DELETE FROM signalmind.invite",
         "SELECT signalmind.refuse_uninvited('{}')",
+        "SELECT statement FROM signalmind.claim_check",
+        "UPDATE signalmind.claim_check SET verdict = NULL",
+        "DELETE FROM signalmind.claim_check",
     ):
         with pytest.raises(ProgrammingError, match="permission denied"):
             async with workspace_session(loaded.engine, loaded.a) as session:

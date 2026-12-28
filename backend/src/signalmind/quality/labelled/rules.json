@@ -1,0 +1,37 @@
+{
+  "packages": {
+    "question": "One hole is filed separately for two packages that share the code. Is that one event?",
+    "example": "Langflow's MCP command injection, filed for langflow, langflow-base and lfx",
+    "answer": true
+  },
+  "sdks": {
+    "question": "The same change ships in a company's Python SDK and its TypeScript or Node SDK. Is that one event?",
+    "example": "OpenAI Python SDK 3.25.0 and OpenAI Node SDK 7.29.0",
+    "answer": false
+  },
+  "numbers": {
+    "question": "Two advisories with their own numbers describe what looks like the same hole. Is that one event?",
+    "example": "PraisonAI's AgentMail webhook, GHSA-7c92-x8vg-4258 and GHSA-qj9c-59p6-8cgx",
+    "answer": false
+  },
+  "feature": {
+    "question": "A hole is in a tool that the project uses, but in a feature that it does not. Is that relevant?",
+    "example": "A hole in Docling's spreadsheet reader, for a project that only reads scanned claims",
+    "answer": false
+  },
+  "tool": {
+    "question": "A serious hole is in a well-known AI tool that a reader who follows security does not use. Is that relevant?",
+    "example": "Remote code execution in Langflow, for a team that builds with Pydantic AI",
+    "answer": false
+  },
+  "small": {
+    "question": "The project's own SDK has a release with only minor or admin additions. Is that relevant?",
+    "example": "Anthropic Python SDK 1.16.0",
+    "answer": false
+  },
+  "community": {
+    "question": "A post is about awards, elections, surveys or event invitations. Should it be dropped as not news?",
+    "example": "OpenTelemetry Community Awards 2026",
+    "answer": true
+  }
+}

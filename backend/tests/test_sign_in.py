@@ -19,12 +19,18 @@ from signalmind.db import system_session
 from .signed_in import ISSUER, SignInService, Site
 
 AN_ID = "7f3f1c1e-0000-4000-8000-000000000000"
-# Only for the reviewer, as tests/test_review.py checks
+# These two are only for the reviewer, as tests/test_review.py and test_quality_pages.py check.
 REVIEW_ROUTES = [
     ("GET", "/reviews"),
     ("PUT", f"/reviews/{AN_ID}/{AN_ID}"),
     ("PUT", f"/reviews/{AN_ID}/{AN_ID}/items/{AN_ID}"),
     ("DELETE", f"/reviews/{AN_ID}/{AN_ID}/items/{AN_ID}"),
+]
+QUALITY_ROUTES = [
+    ("GET", "/quality/weeks"),
+    ("GET", "/quality/claims"),
+    ("POST", "/quality/claims"),
+    ("PUT", f"/quality/claims/{AN_ID}"),
 ]
 ROUTES = [
     ("GET", "/account"),
@@ -41,6 +47,7 @@ ROUTES = [
     ("PUT", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
     ("DELETE", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
     *REVIEW_ROUTES,
+    *QUALITY_ROUTES,
 ]
 OPEN = {
     # Pages that say nothing about anyone
