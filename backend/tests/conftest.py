@@ -1,6 +1,7 @@
 import os
 import uuid
 from collections.abc import AsyncIterator, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
@@ -36,12 +37,16 @@ def alembic_config(database_url: PostgresDsn) -> Config:
     return config
 
 
-@pytest.fixture
-def empty_database() -> Iterator[PostgresDsn]:
-    """A new, empty database that is dropped afterwards."""
+@contextmanager
+def new_database(template: str = "template1") -> Iterator[PostgresDsn]:
+    """A new copy of the template, dropped afterwards."""
     name = f"signalmind_test_{uuid.uuid4().hex}"
     with psycopg.connect(SERVER_URL, autocommit=True, connect_timeout=5) as server:
-        server.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+        server.execute(
+            sql.SQL("CREATE DATABASE {} TEMPLATE {}").format(
+                sql.Identifier(name), sql.Identifier(template)
+            )
+        )
         try:
             yield PostgresDsn(str(SERVER_URL).rsplit("/", 1)[0] + f"/{name}")
         finally:
@@ -49,10 +54,24 @@ def empty_database() -> Iterator[PostgresDsn]:
 
 
 @pytest.fixture
-def database(empty_database: PostgresDsn) -> PostgresDsn:
+def empty_database() -> Iterator[PostgresDsn]:
+    with new_database() as url:
+        yield url
+
+
+@pytest.fixture(scope="session")
+def migrated() -> Iterator[str]:
+    """The name of a migrated database to copy, so that each test need not run every migration."""
+    with new_database() as url:
+        command.upgrade(alembic_config(url), "head")
+        yield (url.path or "").removeprefix("/")
+
+
+@pytest.fixture
+def database(migrated: str) -> Iterator[PostgresDsn]:
     """A new database with every migration applied."""
-    command.upgrade(alembic_config(empty_database), "head")
-    return empty_database
+    with new_database(migrated) as url:
+        yield url
 
 
 @pytest.fixture

@@ -57,3 +57,7 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | People can open and search only events from their own approved, due briefs | A reviewer can still take back what has not been sent, and nobody learns what others were shown. |
 | 2026-12-28 | Each decision about a project match is a row in `recommendation_change` | `updated_at` alone would lose what was decided before. |
 | 2026-12-28 | Search reads the text of a person's own events, with no search index | A person has at most a few thousand. Add an index if it gets slow. |
+| 2026-12-28 | YouTube is a separate list of links: no model reads it, and the database refuses a video in an event or claim | YouTube's rules limit combining its data with other data and across channels. |
+| 2026-12-28 | Videos are deleted 30 days after we first stored them, even if they are still listed | Past briefs copy the title, so refreshing the item alone would not be enough. |
+| 2026-12-28 | A YouTube channel that a user adds is switched on without a review | Every channel has the same terms, unlike blogs and repositories. |
+| 2026-12-28 | A paper found through Hugging Face links to arXiv | The same paper from both has one address, so it is recognised as one. |

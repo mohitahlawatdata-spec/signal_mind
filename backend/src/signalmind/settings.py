@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     collect_sources: bool = False
     # Optional. Raises GitHub's limit from 60 to 5,000 requests an hour.
     github_token: SecretStr | None = None
+    # A Google API key. Without it, YouTube channels are not polled.
+    youtube_api_key: SecretStr | None = None
 
     anthropic_api_key: SecretStr | None = None
     # Sorts, compares, checks and ranks

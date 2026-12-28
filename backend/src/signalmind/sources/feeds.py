@@ -61,23 +61,27 @@ def _read_entry(entry: Mapping[str, Any]) -> FoundItem | None:
         return None  # Without a link we could not show where it came from
 
     content = max((_plain(part) for part in entry.get("content", ())), key=len, default="")
-    summary = _plain(entry["summary_detail"]) if entry.get("summary_detail") else ""
+    summary = entry_text(entry, "summary_detail")
     # Some feeds put an excerpt where the full text belongs. If in doubt it is a summary.
     complete = len(content) > len(summary) or (content and not entry.get("summary_detail"))
     if content and (not complete or CUT_SHORT.search(content)):
         summary = max(content, summary, key=len)
         content = ""
 
-    title = one_line(_plain(entry["title_detail"])) if entry.get("title_detail") else ""
+    title = one_line(entry_text(entry, "title_detail"))
     return FoundItem(
         external_id=tidy(str(entry.get("id") or link)),
         url=link,
         title=title or "Untitled",
-        authors=_names(entry),
-        published_at=_date(entry.get("published_parsed") or entry.get("updated_parsed")),
+        authors=entry_names(entry),
+        published_at=entry_date(entry),
         full_text=content or None,
         summary=summary or None,
     )
+
+
+def entry_text(entry: Mapping[str, Any], part: str) -> str:
+    return _plain(entry[part]) if entry.get(part) else ""
 
 
 def _plain(detail: Mapping[str, Any]) -> str:
@@ -86,7 +90,7 @@ def _plain(detail: Mapping[str, Any]) -> str:
     return WORDPRESS_ENDING.sub("", text)
 
 
-def _names(entry: Mapping[str, Any]) -> list[str]:
+def entry_names(entry: Mapping[str, Any]) -> list[str]:
     written = str(entry.get("author") or "")
     names = [
         one_line(str(author.get("name") or ""))
@@ -98,7 +102,8 @@ def _names(entry: Mapping[str, Any]) -> list[str]:
     return list(dict.fromkeys(name for name in names if name and "@" not in name))
 
 
-def _date(parsed: time.struct_time | None) -> datetime | None:
+def entry_date(entry: Mapping[str, Any]) -> datetime | None:
+    parsed: time.struct_time | None = entry.get("published_parsed") or entry.get("updated_parsed")
     try:
         return datetime.fromtimestamp(timegm(parsed), UTC) if parsed else None
     except (ValueError, OverflowError, OSError):

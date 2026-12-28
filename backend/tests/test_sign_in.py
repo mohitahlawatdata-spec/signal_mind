@@ -61,6 +61,9 @@ ROUTES = [
     ("PUT", "/events/7f3f1c1e-0000-4000-8000-000000000000/saved"),
     ("DELETE", "/events/7f3f1c1e-0000-4000-8000-000000000000/saved"),
     ("PUT", "/recommendations/7f3f1c1e-0000-4000-8000-000000000000/status"),
+    ("GET", "/links"),
+    ("POST", "/links"),
+    ("DELETE", "/links/7f3f1c1e-0000-4000-8000-000000000000"),
 ]
 OPEN = {
     # Pages that say nothing about anyone

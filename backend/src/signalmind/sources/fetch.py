@@ -39,12 +39,24 @@ class UnsafeUrl(JobFailure):
         super().__init__(message, retry=False)
 
 
+class SiteRefused(JobFailure):
+    """The site answered, but not with what we asked for."""
+
+    def __init__(self, status: int, body: bytes, *, retry: bool, retry_after: timedelta | None):
+        super().__init__(
+            f"The site answered with status {status}", retry=retry, retry_after=retry_after
+        )
+        self.status = status
+        self.body = body  # Untrusted, so never put it in a message
+
+
 @dataclass(frozen=True)
 class Page:
     body: bytes
     content_type: str
     url: str  # After redirects
     position: dict[str, Any]  # What to send next time, to be told "nothing new"
+    next_url: str | None = None  # From the Link header, when the answer is one page of several
 
 
 def is_public(address: str) -> bool:
@@ -198,13 +210,13 @@ class Fetcher:
             ):
                 if answer.status_code == 304 and conditions:
                     return None
-                if answer.status_code != 200:
-                    raise _failure(answer)
                 body = bytearray()
                 async for part in answer.aiter_bytes():
                     body += part
                     if len(body) > MOST_BYTES:
                         raise JobFailure("The answer is too large", retry=False)
+                if answer.status_code != 200:
+                    raise _failure(answer, bytes(body))
         except (TimeoutError, httpx2.TimeoutException):
             raise JobFailure("The site took too long to answer") from None
         except httpx2.TooManyRedirects:
@@ -223,14 +235,16 @@ class Fetcher:
             content_type=answer.headers.get("Content-Type", ""),
             url=str(answer.url),
             position={key: value for key, value in saved.items() if value},
+            next_url=answer.links.get("next", {}).get("url"),
         )
 
 
-def _failure(answer: httpx2.Response) -> JobFailure:
+def _failure(answer: httpx2.Response, body: bytes) -> SiteRefused:
     status = answer.status_code
     wait = _requested_wait(answer.headers)
-    return JobFailure(
-        f"The site answered with status {status}",
+    return SiteRefused(
+        status,
+        body,
         # GitHub says 403, with a time to come back, when its request limit is reached.
         retry=status >= 500 or status in PASSING_STATUSES or (status == 403 and wait is not None),
         retry_after=wait,
@@ -238,7 +252,7 @@ def _failure(answer: httpx2.Response) -> JobFailure:
 
 
 def _requested_wait(headers: httpx2.Headers) -> timedelta | None:
-    """How long the site asks us to stay away, from the standard header or GitHub's own."""
+    """How long the site asks us to stay away, from the standard header or the site's own."""
     now = datetime.now(UTC)
     asked = headers.get("Retry-After", "").strip()
     try:
@@ -246,6 +260,9 @@ def _requested_wait(headers: httpx2.Headers) -> timedelta | None:
             return timedelta(seconds=int(asked))
         if asked:
             return max(parsedate_to_datetime(asked).astimezone(UTC) - now, timedelta())
+        # Hugging Face: `RateLimit: "api";r=0;t=55`, with the seconds until the limit resets
+        if limit := re.search(r";\s*r=0\s*;\s*t=(\d{1,9})", headers.get("RateLimit", "")):
+            return timedelta(seconds=int(limit[1]))
         if headers.get("X-RateLimit-Remaining") == "0":
             reset = datetime.fromtimestamp(int(headers.get("X-RateLimit-Reset", "")), UTC)
             return max(reset - now, timedelta())
