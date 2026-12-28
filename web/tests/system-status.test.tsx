@@ -10,7 +10,12 @@ afterEach(() => {
 
 test("says so when everything works", async () => {
   const fetch = vi.fn(async () =>
-    Response.json({ status: "ok", database: "ok" }),
+    Response.json({
+      status: "ok",
+      database: "ok",
+      worker: "ok",
+      version: null,
+    }),
   );
   vi.stubGlobal("fetch", fetch);
   render(<SystemStatus />);
@@ -24,7 +29,7 @@ test("says so when everything works", async () => {
 test("names the database when only the database is down", async () => {
   vi.stubGlobal("fetch", async () =>
     Response.json(
-      { status: "error", database: "unreachable" },
+      { status: "error", database: "unreachable", worker: "unknown" },
       { status: 503 },
     ),
   );
@@ -32,6 +37,17 @@ test("names the database when only the database is down", async () => {
   await screen.findByText(
     "The API is running, but it cannot reach the database.",
   );
+});
+
+test("names the worker when only the worker has stopped", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json(
+      { status: "error", database: "ok", worker: "stopped" },
+      { status: 503 },
+    ),
+  );
+  render(<SystemStatus />);
+  await screen.findByText(/the background worker has stopped/);
 });
 
 test("says so when the API does not answer", async () => {

@@ -1,0 +1,89 @@
+# The staging site on Render. docs/staging.md has the setup steps.
+#
+# Render deploys a service when a commit that changes its folder reaches `main` and the
+# checks pass. It applies changes to this file then too, except that a new `sync: false`
+# value must be added by hand in the dashboard: Render asks for those only once.
+#
+# Singapore for all of it, next to the Supabase project. A region cannot be changed later.
+
+services:
+  - type: web
+    name: signalmind-web
+    runtime: static
+    branch: main
+    autoDeployTrigger: checksPass
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: out
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /* # Staging should not appear in search results.
+        name: X-Robots-Tag
+        value: noindex
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: signalmind-api
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: signalmind-api
+    runtime: docker
+    plan: starter # $7 a month
+    region: singapore
+    branch: main
+    autoDeployTrigger: checksPass
+    rootDir: backend
+    # If this fails, the deploy stops and the old version keeps running.
+    preDeployCommand: alembic upgrade head
+    # Not /health: that also fails when the worker or database is down, and restarting
+    # the API would fix neither.
+    healthCheckPath: /health/live
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: WEB_ORIGIN
+        fromService:
+          type: web
+          name: signalmind-web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: ENVIRONMENT
+        value: staging
+      - key: PGSSLMODE # Read by the PostgreSQL driver: never connect without encryption.
+        value: require
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: API_PORT
+        value: "10000"
+      - key: PORT # Tells Render where the API listens.
+        value: "10000"
+
+  - type: worker
+    name: signalmind-worker
+    runtime: docker
+    plan: starter # $7 a month
+    region: singapore
+    branch: main
+    autoDeployTrigger: checksPass
+    rootDir: backend
+    # Both services run this, because either may deploy first. The second finds nothing to do.
+    preDeployCommand: alembic upgrade head
+    dockerCommand: python -m signalmind.jobs
+    maxShutdownDelaySeconds: 120 # Time for a running job to finish.
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: ENVIRONMENT
+        value: staging
+      - key: PGSSLMODE
+        value: require

@@ -60,6 +60,7 @@ uv run --env-file ../.env alembic upgrade head
 | `backend/src/signalmind/` | One Python package with a folder per module, plus `api` for HTTP    |
 | `backend/migrations/`     | Database migrations                                                 |
 | `web/`                    | The Next.js app, exported as plain files                            |
-| `docs/`                   | [Decisions](docs/decisions.md) and the [source rights table](docs/source-rights.md) |
+| `render.yaml`             | The staging site, deployed on every merge to `main`                 |
+| `docs/`                   | [Decisions](docs/decisions.md), [staging setup](docs/staging.md) and the [source rights table](docs/source-rights.md) |
 
 [CLAUDE.md](CLAUDE.md) has the rules that every change follows.

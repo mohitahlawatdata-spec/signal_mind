@@ -21,6 +21,7 @@ def create_app(settings: Settings) -> FastAPI:
         await app.state.engine.dispose()
 
     app = FastAPI(title="SignalMind API", lifespan=lifespan)
+    app.state.version = settings.render_git_commit
     app.middleware("http")(log_request)
     app.add_middleware(
         CORSMiddleware,
@@ -45,7 +46,10 @@ async def log_request(
         status = response.status_code
         return response
     finally:
-        logger.info(
+        # The hosting service asks this every few seconds, which would bury the rest.
+        level = logging.DEBUG if request.url.path == health.LIVE_PATH else logging.INFO
+        logger.log(
+            level,
             "request",
             extra={
                 "method": request.method,
