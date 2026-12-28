@@ -33,3 +33,7 @@ def test_migrations_form_one_line(empty_database: PostgresDsn) -> None:
     merge must point its `down_revision` at the first."""
     script = ScriptDirectory.from_config(alembic_config(empty_database))
     assert len(script.get_heads()) == 1
+
+
+def test_the_tables_in_the_code_match_the_migrations(database: PostgresDsn) -> None:
+    command.check(alembic_config(database))

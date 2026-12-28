@@ -1,6 +1,6 @@
 import os
 import uuid
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 
 import psycopg
@@ -9,7 +9,9 @@ from alembic import command
 from alembic.config import Config
 from psycopg import sql
 from pydantic import PostgresDsn
+from sqlalchemy.ext.asyncio import AsyncEngine
 
+from signalmind.db import create_engine
 from signalmind.settings import Settings
 
 # A server where the tests may create and drop their own databases. The default is
@@ -47,3 +49,11 @@ def database(empty_database: PostgresDsn) -> PostgresDsn:
 @pytest.fixture
 def settings(database: PostgresDsn) -> Settings:
     return Settings(database_url=database)
+
+
+@pytest.fixture
+async def engine(database: PostgresDsn) -> AsyncIterator[AsyncEngine]:
+    """The app's own engine, with its roles, on a new migrated database."""
+    engine = create_engine(database)
+    yield engine
+    await engine.dispose()

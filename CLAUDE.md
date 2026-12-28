@@ -29,6 +29,14 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   nothing in `public`.
 - Database code is async. Every migration has a working `downgrade`.
 - Migrations form one line. If another one merged first, point your `down_revision` at it.
+- Private data is reached only through `workspace_session`, and shared content and operations records
+  are written only through `system_session`. A function that reads private tables takes a
+  `WorkspaceSession`. Never switch role or use the login role in application code.
+- A new private table extends `PrivateRecord`, refers to other private tables with `same_workspace`,
+  and gets row-level security, a policy and grants in its migration, as in the data model migration.
+  Add a row for each sample person in `sample_data.py`; `tests/test_isolation.py` then covers it.
+- Tables are described in each module's `tables.py`. A new module's tables also go in
+  `signalmind/tables.py`. `alembic revision --autogenerate` drafts a migration, without security.
 - Anything that touches private data has a test that another workspace cannot read, change or delete it.
 
 ## Tests
