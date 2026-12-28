@@ -1,1 +1,25 @@
 """What a user is shown: ranking, project matches and composed briefs."""
+
+from signalmind.briefs.tables import (
+    Brief,
+    BriefItem,
+    BriefStatus,
+    Feedback,
+    FeedbackChannel,
+    Rating,
+    Recommendation,
+    RecommendationStatus,
+    SavedItem,
+)
+
+__all__ = [
+    "Brief",
+    "BriefItem",
+    "BriefStatus",
+    "Feedback",
+    "FeedbackChannel",
+    "Rating",
+    "Recommendation",
+    "RecommendationStatus",
+    "SavedItem",
+]

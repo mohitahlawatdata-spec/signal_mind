@@ -39,11 +39,17 @@ make smoke                       # start the whole stack, test it, remove it
 Tests create and drop their own databases, so they leave your local data alone. If PostgreSQL is not at
 the address above, set `TEST_DATABASE_URL`.
 
+To fill your local database with invented sources, events and two finished briefs:
+
+```sh
+docker compose exec api python -m signalmind.sample_data
+```
+
 To add a migration:
 
 ```sh
 cd backend
-uv run --env-file ../.env alembic revision -m "add sources"
+uv run --env-file ../.env alembic revision --autogenerate -m "add sources"
 uv run --env-file ../.env alembic upgrade head
 ```
 
