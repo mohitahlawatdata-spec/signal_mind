@@ -13,6 +13,7 @@ from signalmind.accounts import (
     published_keys,
 )
 from signalmind.api import health
+from signalmind.briefs import links_router
 from signalmind.db import create_engine
 from signalmind.settings import Settings
 
@@ -44,6 +45,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(health.router)
     app.include_router(account_router)
     app.include_router(projects_router)
+    app.include_router(links_router)
     return app
 
 

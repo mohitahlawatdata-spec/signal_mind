@@ -184,6 +184,7 @@ async def test_a_site_that_sends_a_byte_at_a_time_runs_out_of_time(
         (429, {"Retry-After": "Fri, 01 Jan 2021 00:00:00 GMT"}, True, timedelta(0)),
         (429, {"Retry-After": "soon"}, True, None),
         (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1"}, True, timedelta(0)),
+        (429, {"RateLimit": '"api";r=0;t=55'}, True, timedelta(seconds=55)),
         (304, {}, False, None),  # It was not asked whether anything changed
     ],
 )

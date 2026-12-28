@@ -246,7 +246,10 @@ async def test_the_worker_polls_what_is_due_and_nothing_else(
     await schedule_and_run(collecting)  # Not due again yet
     assert site.polls == ["blog"]
     async with system_session(engine) as session:
-        runs = (await session.scalars(select(JobRun))).all()
+        # The hourly cleanup can come along by itself.
+        runs = (
+            await session.scalars(select(JobRun).where(JobRun.task != "sources:delete_expired"))
+        ).all()
     assert {(run.task, run.status) for run in runs} == {("sources:poll_source", "succeeded")}
     assert all(run.finished_at for run in runs)
 
@@ -339,22 +342,29 @@ async def test_starter_sources_are_added_once_and_stay_off_if_switched_off(
 
 def test_every_starter_source_has_its_row_in_the_rights_table() -> None:
     document = (Path(__file__).parents[2] / "docs" / "source-rights.md").read_text()
-    collected, _, _ = document.partition("## Checked and left off")
+    collected, _, _ = document.partition("## Channels that users add")
     rows = [
         [cell.strip() for cell in line.strip("| \n").split("|")]
         for line in collected.splitlines()
-        if "](https://github.com/" in line
+        if line.startswith("| [")
     ]
-    written = {row[0]: row[1:] for row in rows}
-    assert written == {
+    how = {
+        "github_releases": ("GitHub API", "Full release notes", "GitHub"),
+        "arxiv": ("arXiv API", "Title, authors and abstract", "arXiv"),
+        "hugging_face": ("Hugging Face API", "The listing", "Hugging Face"),
+    }
+    assert {row[0]: row[1:] for row in rows} == {
         f"[{source.name}]({source.url})": [
-            "GitHub API",
-            "Full release notes",
+            how[source.kind][0],
+            how[source.kind][1],
             "No limit",
             "Yes",
             source.attribution,
-            f"[GitHub]({source.terms_url})",
+            f"[{how[source.kind][2]}]({source.terms_url})",
             f"{source.checked_on}",
         ]
         for source in STARTER_SOURCES
+    }
+    assert {source.may_store for source in STARTER_SOURCES if source.kind != "github_releases"} == {
+        "summary_only"
     }

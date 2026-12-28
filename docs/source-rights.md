@@ -19,6 +19,30 @@ The first table is the list in `backend/src/signalmind/sources/starter.py`, and 
 | [PyTorch](https://github.com/pytorch/pytorch) | GitHub API | Full release notes | No limit | Yes | PyTorch contributors, on GitHub | [GitHub](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) | 2026-12-28 |
 | [Transformers](https://github.com/huggingface/transformers) | GitHub API | Full release notes | No limit | Yes | Transformers contributors, on GitHub | [GitHub](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) | 2026-12-28 |
 | [vLLM](https://github.com/vllm-project/vllm) | GitHub API | Full release notes | No limit | Yes | vLLM contributors, on GitHub | [GitHub](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) | 2026-12-28 |
+| [arXiv: agents](https://arxiv.org/list/cs.AI/recent?keywords=LLM+agent%2Cagent+framework) | arXiv API | Title, authors and abstract | No limit | Yes | The paper's authors, on arXiv | [arXiv](https://info.arxiv.org/help/api/tou.html) | 2026-12-28 |
+| [arXiv: coding with models](https://arxiv.org/list/cs.SE/recent?keywords=coding+agent%2Ccode+generation) | arXiv API | Title, authors and abstract | No limit | Yes | The paper's authors, on arXiv | [arXiv](https://info.arxiv.org/help/api/tou.html) | 2026-12-28 |
+| [arXiv: retrieval](https://arxiv.org/list/cs.IR/recent?keywords=retrieval-augmented) | arXiv API | Title, authors and abstract | No limit | Yes | The paper's authors, on arXiv | [arXiv](https://info.arxiv.org/help/api/tou.html) | 2026-12-28 |
+| [arXiv: speed and cost](https://arxiv.org/list/cs.LG/recent?keywords=LLM+inference%2Cspeculative+decoding) | arXiv API | Title, authors and abstract | No limit | Yes | The paper's authors, on arXiv | [arXiv](https://info.arxiv.org/help/api/tou.html) | 2026-12-28 |
+| [Hugging Face: trending models](https://huggingface.co/models?sort=trending) | Hugging Face API | The listing | No limit | Yes | The model's publisher, on Hugging Face | [Hugging Face](https://huggingface.co/terms-of-service) | 2026-12-28 |
+| [Hugging Face: trending papers](https://huggingface.co/papers/trending) | Hugging Face API | The listing | No limit | Yes | The paper's authors, found through Hugging Face | [Hugging Face](https://huggingface.co/terms-of-service) | 2026-12-28 |
+
+## Channels that users add
+
+| Source | Access method | What we may store | How long | May a model process it | Attribution | Terms | Checked on |
+| ------ | ------------- | ----------------- | -------- | ---------------------- | ----------- | ----- | ---------- |
+| Any YouTube channel | YouTube Data API | Title, channel, date and link | Deleted within 30 days | No | The channel, on YouTube | [YouTube](https://developers.google.com/youtube/terms/developer-policies) | 2026-12-28 |
+
+Every channel comes under the same terms, so one that a user adds is switched on without a review. A
+feed or repository that a user adds still waits for one.
+
+- YouTube lets us keep this data for 30 days unless we refresh it. We delete it within 30 days of first
+  storing it, with the entries in past briefs that show it.
+- Its rules limit combining data across channels and with other data. So videos are a separate list:
+  never merged with other sources, ranked or read by a model. The database refuses a video in an event
+  or a claim.
+- Pages and emails that show videos must say that they come from YouTube, and link to
+  [YouTube's terms](https://www.youtube.com/t/terms) and
+  [Google's privacy policy](https://policies.google.com/privacy).
 
 ## Why GitHub releases are on
 
@@ -30,6 +54,19 @@ The first table is the list in `backend/src/signalmind/sources/starter.py`, and 
   read in its licence file on the day it was checked.
 - What we assume: that the licence, or the right to quote with a link, also covers release notes, which
   are not files in the repository. A lawyer should confirm this before the first paying customer.
+
+## Why arXiv and Hugging Face are on
+
+- arXiv's [API terms](https://info.arxiv.org/help/api/tou.html) put titles, authors and abstracts in the
+  public domain (CC0). The papers themselves are not, so we link to them and never store them. We make
+  one request every three seconds, one at a time, and repeat a search once a day.
+- We must not suggest that arXiv supports or endorses SignalMind.
+- Hugging Face [documents its Hub API](https://huggingface.co/docs/hub/api) as open, within
+  [rate limits](https://huggingface.co/docs/hub/rate-limits). From it we keep facts about a model (name,
+  publisher, task, library, licence, what it is based on) and the authors' abstract of a paper.
+  We do not keep model cards, or the summaries that Hugging Face writes.
+- What we assume: that Hugging Face's claim to its own materials does not cover these facts. Its terms do
+  not mention the API. A lawyer should confirm this before the first paying customer.
 
 ## Checked and left off
 
