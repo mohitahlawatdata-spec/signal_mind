@@ -17,6 +17,7 @@ from signalmind.delivery.message import Held, reviewer_message
 from signalmind.delivery.send import give_up
 from signalmind.delivery.send import send_brief as send_once
 from signalmind.jobs import GrowingRetry, JobFailure, recorded_run, resources
+from signalmind.llm import PauseAtCap, create_gateway
 
 logger = logging.getLogger(__name__)
 blueprint = procrastinate.Blueprint()
@@ -26,7 +27,7 @@ def _minutes(*delays: int) -> GrowingRetry:
     return GrowingRetry([timedelta(minutes=delay) for delay in delays])
 
 
-BUILD_RETRY = _minutes(1, 5, 15, 60)
+BUILD_RETRY = PauseAtCap(otherwise=_minutes(1, 5, 15, 60))
 SEND_RETRY = _minutes(1, 2, 5, 10, 20, 40)
 TELL_RETRY = _minutes(1, 5, 15, 60)
 
@@ -115,8 +116,16 @@ async def build_brief(
             brief_id = await planning.start_brief(session, wanted)
         if brief_id is None:
             return
+        failure = JobFailure("any")
         items = await compose_brief(
-            engine, workspace, member, brief_date=day, send_at=wanted.send_at, job_run_id=run_id
+            engine,
+            create_gateway(settings, engine) if settings.anthropic_api_key else None,
+            settings,
+            workspace,
+            member,
+            send_at=wanted.send_at,
+            job_run_id=run_id,
+            last_try=BUILD_RETRY.get_retry_decision(exception=failure, job=context.job) is None,
         )
         async with workspace_session(engine, workspace) as session:
             await planning.finish_brief(session, brief_id, items, review=settings.review_briefs)

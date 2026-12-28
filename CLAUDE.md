@@ -67,6 +67,14 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   `events/writing.py`, and the database refuses a quote that is not in the version it cites.
 - When it is not clear that two items report the same event, they stay apart.
 
+## Briefs
+
+- What goes into a brief is decided only by `compose_brief`. It pads nothing: fewer items, or none, is a
+  right answer.
+- A sentence that a model wrote for a brief is not backed by quotes. It passes `_usable` in
+  `briefs/matching.py` first, and a project match always says what is uncertain.
+- Someone's project or profile goes only into a `ranking` call, in `private`.
+
 ## Tests
 
 - Tests use a real PostgreSQL through the `database` or `settings` fixture. If it is not running,

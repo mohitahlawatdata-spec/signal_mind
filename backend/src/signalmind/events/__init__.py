@@ -9,6 +9,7 @@ The `events:make_events` job does this for new and edited items, in three steps:
 An `Event` appears only once it has a checked claim, so every row can be shown.
 """
 
+from signalmind.events.checks import has_address, numbers
 from signalmind.events.tables import (
     ChangeType,
     Claim,
@@ -37,4 +38,6 @@ __all__ = [
     "ItemReview",
     "Story",
     "Topic",
+    "has_address",
+    "numbers",
 ]

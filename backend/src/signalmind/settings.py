@@ -51,6 +51,16 @@ class Settings(BaseSettings):
     llm_monthly_cap_usd: Decimal = Field(default=Decimal(75), ge=0)
     llm_workspace_monthly_cap_usd: Decimal = Field(default=Decimal(2), ge=0)
 
+    # How much each part of an event's score counts. Only their sizes relative to each other matter.
+    rank_weight_topic_fit: float = Field(default=0.25, ge=0)
+    rank_weight_project_match: float = Field(default=0.25, ge=0)
+    rank_weight_impact: float = Field(default=0.2, ge=0)
+    rank_weight_novelty: float = Field(default=0.1, ge=0)
+    rank_weight_evidence: float = Field(default=0.1, ge=0)
+    rank_weight_ratings: float = Field(default=0.1, ge=0)
+    # An event below this score is left out, even if the brief is then short or empty.
+    rank_minimum_score: float = Field(default=0.5, ge=0, le=1)
+
     otel_exporter_otlp_endpoint: HttpUrl | None = None
 
     # Without a key or an inbox, no brief is built or sent.
@@ -73,6 +83,12 @@ class Settings(BaseSettings):
                 raise ValueError("RESEND_API_KEY needs EMAIL_FROM, an address on your own domain")
             if self.review_briefs and not self.reviewer_email:
                 raise ValueError("RESEND_API_KEY needs REVIEWER_EMAIL while REVIEW_BRIEFS is on")
+        return self
+
+    @model_validator(mode="after")
+    def _some_weight(self) -> Self:
+        if not any(getattr(self, name) for name in type(self).model_fields if "_weight_" in name):
+            raise ValueError("At least one RANK_WEIGHT must be above 0")
         return self
 
 

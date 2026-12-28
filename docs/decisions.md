@@ -43,3 +43,9 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | The reviewer is one address in the settings | No page or database row can make someone else the reviewer. |
 | 2026-12-28 | Links in briefs carry a random secret of that one email, after the `#` | They work without signing in, need no extra key to set up, and stay out of server logs. |
 | 2026-12-28 | Rating and unsubscribing take a press on a page | Mail scanners open every link, and would otherwise rate and unsubscribe for people. |
+| 2026-12-28 | An event is in a brief only if it is about a followed topic or matches a project, and reaches a lowest score | A short brief on a quiet day is right, and filler is not. A followed source raises the score but is not enough by itself. |
+| 2026-12-28 | The weights and the lowest score are our first guesses, kept as settings and stored with each item | The labelled set can then show which ones to change, without guessing what an old brief used. |
+| 2026-12-28 | Each event is judged against the projects in a call of its own | Nothing in one event can affect what is said about another, and one bad answer costs one event. |
+| 2026-12-28 | Code lowers how sure a match is when the event does not name the component, and drops a release that the project already has | The model's judgement has no quotes behind it, so what can be checked is checked. |
+| 2026-12-28 | If no model can answer in time, a brief is made without one, with matches by name that say so | A plainer brief is better than none, and a reached spending cap could otherwise stop briefs for weeks. |
+| 2026-12-28 | At most two releases from one repository in a brief | A project that releases ten packages in a day must not push out everything else. |
