@@ -30,13 +30,17 @@ const openToday = () =>
   );
 
 test("shows when the next brief comes, inside the navigation", async () => {
-  stubApi({ "GET /account": () => READY_ACCOUNT });
+  stubApi({
+    "GET /account": () => READY_ACCOUNT,
+    "GET /briefs/latest": () => null,
+  });
   openToday();
   await screen.findByText(/Tuesday.*5.*8:00/);
   const nav = screen.getByRole("navigation", { name: "Main" });
   const links = within(nav).getAllByRole("link");
   expect(links.map((link) => link.textContent)).toEqual([
     "Today",
+    "Past",
     "Projects",
     "Sources",
     "Settings",
@@ -65,7 +69,10 @@ test("clears a session that the API refuses", async () => {
 });
 
 test("follows a sign-out in another tab", async () => {
-  stubApi({ "GET /account": () => READY_ACCOUNT });
+  stubApi({
+    "GET /account": () => READY_ACCOUNT,
+    "GET /briefs/latest": () => null,
+  });
   openToday();
   await screen.findByRole("navigation");
   act(() => tellAuth("SIGNED_OUT"));
@@ -86,7 +93,10 @@ test("keeps the session and offers a retry when the API is down", async () => {
   openToday();
   await screen.findByText(/did not answer/);
   expect(supabase.signOut).not.toHaveBeenCalled();
-  stubApi({ "GET /account": () => READY_ACCOUNT });
+  stubApi({
+    "GET /account": () => READY_ACCOUNT,
+    "GET /briefs/latest": () => null,
+  });
   await press("Try again");
   await screen.findByRole("heading", { name: "Today" });
 });

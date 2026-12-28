@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, Text, UniqueConstraint, func, text
+from sqlalchemy import CheckConstraint, ForeignKey, Index, Text, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -57,6 +57,22 @@ class Recommendation(PrivateRecord):
     relevance: Mapped[Decimal]  # A ranking signal, not a probability
     status: Mapped[RecommendationStatus] = mapped_column(Text, server_default=text("'new'"))
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+
+
+class RecommendationChange(PrivateRecord):
+    """One decision about a recommendation. Together they are its history."""
+
+    __tablename__ = "recommendation_change"
+    __table_args__ = (
+        same_workspace("recommendation_id", "recommendation"),
+        same_workspace("member_id", "member", on_delete="SET NULL (member_id)"),
+        one_of("status", RecommendationStatus),
+        Index(None, "workspace_id", "recommendation_id"),
+    )
+
+    recommendation_id: Mapped[UUID]
+    member_id: Mapped[UUID | None]  # Who decided
+    status: Mapped[RecommendationStatus] = mapped_column(Text)
 
 
 class BriefItem(PrivateRecord):

@@ -55,6 +55,9 @@ To fill your local database with invented sources, events and two finished brief
 docker compose exec api python -m signalmind.sample_data
 ```
 
+To see the sample brief in the web app, sign in once and finish the setup, then run the same command with your
+address after it.
+
 To add a migration:
 
 ```sh

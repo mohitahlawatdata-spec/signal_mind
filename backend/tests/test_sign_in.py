@@ -1,6 +1,7 @@
 """Only an invited person with a genuine token gets in."""
 
 import json
+import re
 import time
 from typing import Any
 
@@ -30,6 +31,19 @@ ROUTES = [
     ("GET", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
     ("PUT", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
     ("DELETE", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
+    ("GET", "/projects/7f3f1c1e-0000-4000-8000-000000000000/matches"),
+    ("GET", "/briefs"),
+    ("GET", "/briefs/latest"),
+    ("GET", "/briefs/7f3f1c1e-0000-4000-8000-000000000000"),
+    ("GET", "/events"),
+    ("GET", "/events/filters"),
+    ("GET", "/events/7f3f1c1e-0000-4000-8000-000000000000"),
+    ("POST", "/events/7f3f1c1e-0000-4000-8000-000000000000/opened"),
+    ("PUT", "/events/7f3f1c1e-0000-4000-8000-000000000000/rating"),
+    ("DELETE", "/events/7f3f1c1e-0000-4000-8000-000000000000/rating"),
+    ("PUT", "/events/7f3f1c1e-0000-4000-8000-000000000000/saved"),
+    ("DELETE", "/events/7f3f1c1e-0000-4000-8000-000000000000/saved"),
+    ("PUT", "/recommendations/7f3f1c1e-0000-4000-8000-000000000000/status"),
 ]
 # Pages that say nothing about anyone
 OPEN = {("GET", "/health"), ("GET", "/topics")}
@@ -42,10 +56,7 @@ def test_every_route_needs_a_signed_in_person(site: Site) -> None:
         (method, path.replace("7f3f1c1e-0000-4000-8000-000000000000", "ID"))
         for method, path in ROUTES
     }
-    plain = {
-        (method, path.replace("{source_id}", "ID").replace("{project_id}", "ID"))
-        for method, path in documented - OPEN
-    }
+    plain = {(method, re.sub(r"\{\w+\}", "ID", path)) for method, path in documented - OPEN}
     assert plain == tested, "add the new route to ROUTES, or to OPEN if it is public"
     for method, path in ROUTES:
         assert site.client.request(method, path).status_code == 401, path
