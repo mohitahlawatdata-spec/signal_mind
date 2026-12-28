@@ -21,3 +21,9 @@ The main choices so far and why. Add a row when you make a choice that others mu
 | 2026-12-28 | Items older than 30 days are not added | Many feeds list every post ever made, and each new item costs model time later. |
 | 2026-12-28 | Live collecting is off unless `COLLECT_SOURCES` is true | Laptops and test runs should not poll other people's sites. |
 | 2026-12-28 | Finished jobs are deleted from the queue, and failed ones stay until someone retries them | `job_run` keeps the history, so the queue holds only what still needs work. |
+| 2026-12-28 | The API checks the invite list on every request, not only at sign-up | Removing someone works at once, and a wrong setting at Supabase cannot let anyone in. |
+| 2026-12-28 | Sign-in tokens are accepted only if they came from an emailed link or code | With a password, a person could claim an invited address that they cannot read. |
+| 2026-12-28 | Links in our email carry a one-time token to a page with a button, next to a code to type | Links work on another device, and mail scanners that open links do not use them up. |
+| 2026-12-28 | Docker Compose runs the real Supabase Auth server | Sign-in is tested as it will run, without an account. |
+| 2026-12-28 | The time of the next brief is worked out from the profile when needed, never stored | A changed setting applies to the very next brief. |
+| 2026-12-28 | One fixed list of topics for events and preferences | A preference always matches something. |

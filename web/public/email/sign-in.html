@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <body
+    style="
+      margin: 0;
+      padding: 32px 16px;
+      background: #f3f6f4;
+      color: #14201b;
+      font:
+        16px/1.5 Helvetica,
+        Arial,
+        sans-serif;
+    "
+  >
+    <div
+      style="
+        max-width: 440px;
+        margin: 0 auto;
+        padding: 32px;
+        background: #ffffff;
+        border-radius: 8px;
+      "
+    >
+      <p style="margin: 0 0 24px; font-weight: bold">SignalMind</p>
+      <p style="margin: 0 0 24px">
+        Use this button to sign in. It works once, for an hour.
+      </p>
+      <p style="margin: 0 0 24px">
+        <a
+          href="{{ .SiteURL }}/sign-in/confirm/#token_hash={{ .TokenHash }}"
+          style="
+            display: inline-block;
+            padding: 12px 20px;
+            background: #0c5a44;
+            color: #ffffff;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+          "
+          >Sign in</a
+        >
+      </p>
+      <p style="margin: 0 0 8px">Or type this code on the sign-in page:</p>
+      <p
+        style="
+          margin: 0 0 24px;
+          font-size: 28px;
+          letter-spacing: 4px;
+          font-weight: bold;
+        "
+      >
+        {{ .Token }}
+      </p>
+      <p style="margin: 0; color: #56645d; font-size: 14px">
+        If you did not ask to sign in, ignore this email. Nobody can sign in
+        without it.
+      </p>
+    </div>
+  </body>
+</html>

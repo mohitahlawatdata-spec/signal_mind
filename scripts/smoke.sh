@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Starts the whole stack in its own Compose project and proves that the API, the
-# worker and the web app work. It then removes that project and its database, so
+# Starts the whole stack in its own Compose project and proves that the API, sign-in,
+# the worker and the web app work. It then removes that project and its database, so
 # it never touches the data of a stack started with `docker compose up`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export COMPOSE_PROJECT_NAME=signalmind-smoke
 export DB_PORT="${SMOKE_DB_PORT:-55432}" API_PORT="${SMOKE_API_PORT:-58000}" WEB_PORT="${SMOKE_WEB_PORT:-53000}"
+export AUTH_PORT="${SMOKE_AUTH_PORT:-59999}" MAIL_PORT="${SMOKE_MAIL_PORT:-58025}"
 
 finish() {
   status=$?
@@ -27,6 +28,10 @@ echo
 
 echo "Web:"
 curl --fail --silent --show-error --noproxy localhost "http://localhost:$WEB_PORT/" | grep -o "<title>[^<]*</title>"
+
+echo "Sign-in:"
+docker compose exec -T api python -m signalmind.invite smoke@example.com >/dev/null
+python3 scripts/sign_in_check.py "$AUTH_PORT" "$API_PORT" "$MAIL_PORT" smoke@example.com
 
 echo "Worker:"
 for _ in $(seq 1 20); do

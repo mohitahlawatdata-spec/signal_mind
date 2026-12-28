@@ -18,6 +18,8 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   or public functions, say so in the pull request.
 - Import another module only through what its `__init__.py` exports.
 - HTTP: a module defines an `APIRouter`, included in `api/app.py`.
+- A route that needs a person takes `SignedIn` or `OwnWorkspace` from `signalmind.accounts`, and is
+  listed in `ROUTES` in `tests/test_sign_in.py`.
 - Jobs: a module defines a `procrastinate.Blueprint` called `blueprint` in `tasks.py`, and its name goes
   in `MODULES_WITH_JOBS` in `jobs/app.py`. Enqueue a job by name, as `tests/test_jobs.py` does. A task
   takes its settings and database from `resources(context)`, wraps its work in `recorded_run`, and
@@ -26,6 +28,9 @@ Each folder in `backend/src/signalmind/` is a module, and its `__init__.py` says
   after checking its terms, with a row in `docs/source-rights.md`.
 - Settings: add a typed field to `settings.py` and a line to `.env.example`.
 - The web app calls the API only through `web/lib/api.ts`, and never the database.
+- A web page for signed-in people goes in `web/app/(app)/`, which adds the navigation. Use the
+  loading, empty and error states in `components/states.tsx`, and the colours in `globals.css`.
+- Topics are the keys in `events/topics.py`, for both events and preferences.
 
 ## Database
 

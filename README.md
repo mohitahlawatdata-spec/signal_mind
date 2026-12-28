@@ -15,7 +15,17 @@ docker compose up
 | Web app       | <http://localhost:3000>                                  |
 | API           | <http://localhost:8000/docs>                             |
 | Health report | <http://localhost:8000/health>                           |
+| Emails        | <http://localhost:8025>                                  |
 | PostgreSQL    | `postgresql://signalmind:signalmind@localhost:5432/signalmind` |
+
+To sign in, invite yourself, then ask for a link at the web app. The email arrives at the Emails address
+above; nothing leaves your machine.
+
+```sh
+docker compose exec api python -m signalmind.invite you@example.com
+```
+
+The same command with `--remove` shuts someone out, and with no address it lists everyone.
 
 The worker runs too. It adds the starter sources, but polls them only if `COLLECT_SOURCES=true` is in
 `.env`. The first start takes a few minutes while images build.
@@ -68,6 +78,6 @@ uv run --env-file ../.env alembic upgrade head
 | `backend/src/signalmind/` | One Python package with a folder per module, plus `api` for HTTP    |
 | `backend/migrations/`     | Database migrations                                                 |
 | `web/`                    | The Next.js app, exported as plain files                            |
-| `docs/`                   | [Decisions](docs/decisions.md) and the [source rights table](docs/source-rights.md) |
+| `docs/`                   | [Decisions](docs/decisions.md), [sign-in](docs/sign-in.md) and the [source rights table](docs/source-rights.md) |
 
 [CLAUDE.md](CLAUDE.md) has the rules that every change follows.
