@@ -1,0 +1,44 @@
+[
+  {
+    "url": "https://api.github.com/repos/relay/relay-sdk/releases/9003",
+    "html_url": "https://github.com/relay/relay-sdk/releases/tag/v2.5.0-rc.1",
+    "id": 9003,
+    "tag_name": "v2.5.0-rc.1",
+    "name": "v2.5.0-rc.1",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-12-27T10:00:00Z",
+    "published_at": "2026-12-27T10:05:00Z",
+    "author": {"login": "dee-example", "id": 1, "type": "User"},
+    "assets": [],
+    "body": null
+  },
+  {
+    "url": "https://api.github.com/repos/relay/relay-sdk/releases/9002",
+    "html_url": "https://github.com/relay/relay-sdk/releases/tag/v2.4.1",
+    "id": 9002,
+    "tag_name": "v2.4.1",
+    "name": "Relay SDK 2.4.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-12-26T10:00:00Z",
+    "published_at": "2026-12-26T10:05:00Z",
+    "author": {"login": "dee-example", "id": 1, "type": "User"},
+    "assets": [],
+    "body": "<!-- Release notes generated using configuration in .github/release.yml -->\r\n\r\n## Fixes\r\n\r\n- Tokens are no longer written to logs\r\n"
+  },
+  {
+    "url": "https://api.github.com/repos/relay/relay-sdk/releases/9001",
+    "html_url": "https://github.com/relay/relay-sdk/releases/tag/untagged",
+    "id": 9001,
+    "tag_name": "v3.0.0",
+    "name": "Not published yet",
+    "draft": true,
+    "prerelease": false,
+    "created_at": "2026-12-25T10:00:00Z",
+    "published_at": null,
+    "author": null,
+    "assets": [],
+    "body": "Secret plans"
+  }
+]

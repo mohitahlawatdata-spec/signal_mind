@@ -52,6 +52,15 @@ export type ProjectDetails = {
 
 export type Project = ProjectDetails & { id: string };
 
+/** A page that the person added by hand. */
+export type NewLink = { address: string; title: string; note: string };
+export type Link = {
+  id: string;
+  address: string;
+  title: string;
+  note: string | null;
+};
+
 /** A failed call. The message can be shown to the person as it is. */
 export class ApiError extends Error {
   constructor(
@@ -142,3 +151,7 @@ export const saveProject = (id: string | null, project: ProjectDetails) =>
     : call<Project>("POST", "/projects", project);
 export const deleteProject = (id: string) =>
   call<void>("DELETE", `/projects/${encodeURIComponent(id)}`);
+
+export const getLinks = () => call<Link[]>("GET", "/links");
+export const addLink = (link: NewLink) => call<Link>("POST", "/links", link);
+export const removeLink = (id: string) => call<void>("DELETE", `/links/${id}`);

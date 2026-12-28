@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+  <title>Northwind Labs</title>
+  <link>https://northwind.example</link>
+  <description>Notes from the lab</description>
+  <item>
+    <title>Introducing Lark 4 &#038; Lark 4 Mini</title>
+    <link>https://northwind.example/lark-4/?utm_source=rss&#038;utm_medium=rss</link>
+    <dc:creator><![CDATA[Dee Example]]></dc:creator>
+    <pubDate>Sun, 27 Dec 2026 09:30:00 +0530</pubDate>
+    <guid isPermaLink="false">https://northwind.example/?p=41</guid>
+    <description><![CDATA[<p>Lark 4 is available today. [&#8230;]</p>
+<p>The post <a href="https://northwind.example/lark-4/">Introducing Lark 4</a> appeared first on <a href="https://northwind.example">Northwind Labs</a>.</p>]]></description>
+    <content:encoded><![CDATA[<p>Lark 4 is available today.<br/>It costs <b>40%</b> less.</p><ul><li>Faster</li><li>Smaller</li></ul><script>alert("no")</script>
+<p>The post <a href="https://northwind.example/lark-4/">Introducing Lark 4</a> appeared first on <a href="https://northwind.example">Northwind Labs</a>.</p>]]></content:encoded>
+  </item>
+  <item>
+    <title>An excerpt where the full text belongs</title>
+    <link>https://northwind.example/excerpt</link>
+    <pubDate>Sat, 26 Dec 2026 10:00:00 GMT</pubDate>
+    <guid>https://northwind.example/excerpt</guid>
+    <description>We changed something.</description>
+    <content:encoded><![CDATA[<p>We changed something, and here is a little more about it. <a href="https://northwind.example/excerpt">Continue reading</a></p>]]></content:encoded>
+  </item>
+  <item>
+    <title>Only a description</title>
+    <link>https://northwind.example/short</link>
+    <author>dee@northwind.example</author>
+    <description>One sentence about it.</description>
+  </item>
+  <item>
+    <title>No link, so it cannot be cited</title>
+    <guid isPermaLink="false">nothing</guid>
+    <description>Dropped.</description>
+  </item>
+  <item>
+    <title>A link that is not a web page</title>
+    <link>javascript:alert(1)</link>
+  </item>
+</channel>
+</rss>

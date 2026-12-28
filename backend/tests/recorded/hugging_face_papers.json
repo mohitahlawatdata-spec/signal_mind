@@ -1,0 +1,21 @@
+[
+  {
+    "paper": {
+      "id": "2612.01234",
+      "authors": [{"_id": "invented", "name": "Dee Example", "hidden": false}, {"_id": "invented", "name": "Sam Example", "hidden": false}],
+      "publishedAt": "2026-12-26T18:30:00.000Z",
+      "submittedOnDailyAt": "2026-12-27T00:00:00.000Z",
+      "title": "Sharing Prompt Openings\nAcross Requests",
+      "summary": "We reuse work across requests.\nThe median response time falls by 31%.",
+      "upvotes": 41,
+      "ai_summary": "Not the authors' words.",
+      "ai_keywords": ["prompts"]
+    },
+    "publishedAt": "2026-12-26T13:30:00.000Z",
+    "title": "Sharing Prompt Openings\nAcross Requests",
+    "summary": "We reuse work across requests.\nThe median response time falls by 31%.",
+    "numComments": 2,
+    "submittedBy": {"_id": "invented", "name": "someone", "type": "user"},
+    "isAuthorParticipating": false
+  }
+]

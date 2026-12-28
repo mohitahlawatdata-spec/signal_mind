@@ -1,5 +1,6 @@
 """What a user is shown: ranking, project matches and composed briefs."""
 
+from signalmind.briefs.links import router as links_router
 from signalmind.briefs.tables import (
     Brief,
     BriefItem,
@@ -22,4 +23,5 @@ __all__ = [
     "Recommendation",
     "RecommendationStatus",
     "SavedItem",
+    "links_router",
 ]

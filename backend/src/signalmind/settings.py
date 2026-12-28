@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, PostgresDsn
+from pydantic import Field, PostgresDsn, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     auth_keys_url: str | None = None
     api_host: str = "127.0.0.1"
     api_port: int = 8000
+    # Off by default, so a laptop or a test run does not poll live sites.
+    collect_sources: bool = False
+    # Optional. Raises GitHub's limit from 60 to 5,000 requests an hour.
+    github_token: SecretStr | None = None
+    # A Google API key. Without it, YouTube channels are not polled.
+    youtube_api_key: SecretStr | None = None
 
 
 @lru_cache

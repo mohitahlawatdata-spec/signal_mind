@@ -1,6 +1,7 @@
 """Only an invited person with a genuine token gets in."""
 
 import json
+import re
 import time
 from typing import Any
 
@@ -30,6 +31,9 @@ ROUTES = [
     ("GET", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
     ("PUT", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
     ("DELETE", "/projects/7f3f1c1e-0000-4000-8000-000000000000"),
+    ("GET", "/links"),
+    ("POST", "/links"),
+    ("DELETE", "/links/7f3f1c1e-0000-4000-8000-000000000000"),
 ]
 # Pages that say nothing about anyone
 OPEN = {("GET", "/health"), ("GET", "/topics")}
@@ -42,10 +46,7 @@ def test_every_route_needs_a_signed_in_person(site: Site) -> None:
         (method, path.replace("7f3f1c1e-0000-4000-8000-000000000000", "ID"))
         for method, path in ROUTES
     }
-    plain = {
-        (method, path.replace("{source_id}", "ID").replace("{project_id}", "ID"))
-        for method, path in documented - OPEN
-    }
+    plain = {(method, re.sub(r"\{\w+_id\}", "ID", path)) for method, path in documented - OPEN}
     assert plain == tested, "add the new route to ROUTES, or to OPEN if it is public"
     for method, path in ROUTES:
         assert site.client.request(method, path).status_code == 401, path

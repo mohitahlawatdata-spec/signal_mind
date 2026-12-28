@@ -1,12 +1,16 @@
+from copy import deepcopy
+from importlib import import_module
+
 import procrastinate
 import psycopg
 from pydantic import PostgresDsn
 
 JOBS_SCHEMA = "jobs"
 
-# Each module that has jobs defines a `procrastinate.Blueprint` in its own
-# `tasks.py`. Add it here under the module's name to have the worker run it.
-BLUEPRINTS: dict[str, procrastinate.Blueprint] = {}
+# The modules that have jobs. Each has a `tasks.py` with a `procrastinate.Blueprint` named
+# `blueprint`, and its jobs are named `<module>:<task>`. They are imported only when the app is
+# made, because they import this package themselves.
+MODULES_WITH_JOBS = ("jobs", "sources")
 
 
 async def _use_jobs_schema(connection: psycopg.AsyncConnection) -> None:
@@ -20,6 +24,8 @@ def create_jobs_app(database_url: PostgresDsn) -> procrastinate.App:
             conninfo=str(database_url), configure=_use_jobs_schema
         )
     )
-    for namespace, blueprint in BLUEPRINTS.items():
-        app.add_tasks_from(blueprint, namespace=namespace)
+    for module in MODULES_WITH_JOBS:
+        blueprint = import_module(f"signalmind.{module}.tasks").blueprint
+        # A copy, because adding a blueprint renames its tasks, and there can be several apps.
+        app.add_tasks_from(deepcopy(blueprint), namespace=module)
     return app

@@ -40,3 +40,5 @@ def configure_logging(level: str) -> None:
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     logging.basicConfig(level=level, handlers=[handler], force=True)
+    # It logs every address it requests, and the address of a user's feed can be private.
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
